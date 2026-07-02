@@ -6,6 +6,19 @@ AI-powered Vedic astrology platform with multi-agent dialogue system.
 
 A living astrology platform where **6 specialized AI agents** collaborate, debate, and refine readings — producing insights that rival a lifetime-experienced Vedic astrologer.
 
+## ⚡ Quick Start (One Command)
+
+```bash
+git clone https://github.com/luizbueno3d/pi-super-vedic-agent-flow
+cd pi-super-vedic-agent-flow
+cp .env.example .env  # Add your OpenRouter API key
+docker compose up
+```
+
+**That's it.** Open http://localhost:3000 in your browser.
+
+> **First time?** You need [Docker Desktop](https://www.docker.com/products/docker-desktop/) installed (free).
+
 ## 🤖 The Agent Team
 
 | Agent | Role | What It Does |
@@ -34,49 +47,16 @@ Round 4: Follow-up (user questions, agents re-engage)
 - **Database:** PostgreSQL
 - **Calculation Engine:** Swiss Ephemeris
 
-## 📦 Project Structure
+## 📦 What Gets Spun Up
 
 ```
-super-vedic-astrology/
-├── frontend/           # Expo React Native app
-│   ├── app/(tabs)/     # Birth data entry & chart display
-│   └── lib/api.ts      # API client
-├── backend/
-│   ├── agents/         # Multi-agent system
-│   │   ├── chart_analyst.py
-│   │   ├── dasha_expert.py
-│   │   ├── yoga_interpreter.py
-│   │   ├── life_synthesizer.py
-│   │   ├── devils_advocate.py
-│   │   └── final_arbiter.py
-│   ├── api/            # FastAPI endpoints
-│   ├── engine/         # Swiss Ephemeris calculations
-│   └── data/           # PostgreSQL schema
-└── docs/               # Documentation
-```
-
-## 🏃 Quick Start
-
-### Backend
-```bash
-cd backend
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-python -m uvicorn backend.api.super_vedic_api:app --reload
-```
-
-### Frontend
-```bash
-cd frontend
-npm install
-npm start
-```
-
-### Database
-```bash
-createdb super_vedic_astrology
-psql super_vedic_astrology < backend/data/schema.sql
+┌─────────────────────────────────────────┐
+│  docker compose up                      │
+├─────────────────────────────────────────┤
+│  PostgreSQL  →  localhost:5432          │
+│  Backend     →  localhost:8000          │
+│  Frontend    →  localhost:3000          │
+└─────────────────────────────────────────┘
 ```
 
 ## 🌐 API Endpoints

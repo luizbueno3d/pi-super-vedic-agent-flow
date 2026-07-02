@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="{{ html_lang(request) }}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{{ t('login.title') }}</title>
+    <style>
+        body { margin:0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:#141625; color:#f3f4f6; display:flex; min-height:100vh; align-items:center; justify-content:center; }
+        .card { width:min(420px, 92vw); background:#1c1f35; border:1px solid #34385c; border-radius:14px; padding:28px; box-shadow:0 20px 60px rgba(0,0,0,.35); }
+        h1 { margin:0 0 8px; font-size:1.6rem; }
+        p { color:#b7bbca; line-height:1.6; }
+        input { width:100%; box-sizing:border-box; margin-top:14px; padding:12px 14px; border-radius:8px; border:1px solid #4a4f7a; background:#101222; color:#f3f4f6; font-size:1rem; }
+        button { margin-top:14px; width:100%; padding:12px 14px; border:none; border-radius:8px; background:#f0a500; color:#111; font-weight:700; cursor:pointer; font-size:1rem; }
+        #status { margin-top:12px; font-size:.92rem; color:#ff8b8b; min-height:20px; }
+        .hint { margin-top:16px; font-size:.88rem; color:#8f96ad; }
+        .muted { color:#8f96ad; font-size:.9rem; line-height:1.6; }
+        .secondary { background:#2563eb; color:white; }
+        .section { margin-top:18px; padding-top:18px; border-top:1px solid #34385c; }
+        .locale-switcher { margin-bottom:18px; text-align:right; }
+        .locale-switcher select { width:auto; margin-top:0; padding:8px 10px; font-size:.9rem; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="locale-switcher">
+            <select id="localeSelect" aria-label="{{ t('nav.language') }}" onchange="switchLocale(this.value)">
+                {% for locale in locale_options() %}
+                <option value="{{ locale.code }}" {% if locale.code == current_locale(request) %}selected{% endif %}>{{ locale.label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <h1>{{ t('login.heading') }}</h1>
+        <p>{{ t('login.intro') }}</p>
+        <div id="status">{% if error %}{{ error }}{% endif %}</div>
+        <div class="hint">{{ t('login.session_hint') }}</div>
+
+        {% if firebase_enabled %}
+        <div class="section">
+            <div class="muted" style="margin-bottom:10px">{{ t('login.firebase_enabled') }}</div>
+            <button type="button" class="secondary" onclick="signInWithGoogle()">{{ t('login.google') }}</button>
+            <div class="section" style="margin-top:14px; padding-top:14px">
+                <div class="muted" style="margin-bottom:10px">{{ t('login.email_section') }}</div>
+                <input id="firebaseEmail" type="email" placeholder="{{ t('login.email_placeholder') }}">
+                <input id="firebasePassword" type="password" placeholder="{{ t('login.password_placeholder') }}">
+                <button type="button" class="secondary" onclick="firebaseEmailSignIn()">{{ t('login.email_sign_in') }}</button>
+                <button type="button" style="background:#374151; color:white" onclick="firebaseEmailSignUp()">{{ t('login.create_account') }}</button>
+            </div>
+        </div>
+        {% else %}
+        <div class="section muted">
+            {{ t('login.firebase_not_configured') }}
+        </div>
+        {% endif %}
+    </div>
+
+    {% if firebase_enabled %}
+    <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js';
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithEmailAndPassword, createUserWithEmailAndPassword } from 'https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js';
+
+    const firebaseConfig = {{ firebase_config | safe }};
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    window.switchLocale = function (locale) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('lang', locale);
+        window.location.href = url.toString();
+    }
+
+    async function finishLogin(user) {
+        const idToken = await user.getIdToken();
+        const resp = await fetch('/auth/firebase-login', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({idToken})
+        });
+        const data = await resp.json();
+        if (!resp.ok) throw new Error(data.error || {{ t('login.firebase_login_failed') | tojson }});
+        window.location.href = '/dashboard';
+    }
+
+    window.signInWithGoogle = async function () {
+        try {
+            const provider = new GoogleAuthProvider();
+            const result = await signInWithPopup(auth, provider);
+            await finishLogin(result.user);
+        } catch (err) {
+            document.getElementById('status').textContent = err.message;
+        }
+    }
+
+    window.firebaseEmailSignIn = async function () {
+        try {
+            const email = document.getElementById('firebaseEmail').value;
+            const password = document.getElementById('firebasePassword').value;
+            const cred = await signInWithEmailAndPassword(auth, email, password);
+            await finishLogin(cred.user);
+        } catch (err) {
+            document.getElementById('status').textContent = err.message;
+        }
+    }
+
+    window.firebaseEmailSignUp = async function () {
+        try {
+            const email = document.getElementById('firebaseEmail').value;
+            const password = document.getElementById('firebasePassword').value;
+            const cred = await createUserWithEmailAndPassword(auth, email, password);
+            await finishLogin(cred.user);
+        } catch (err) {
+            document.getElementById('status').textContent = err.message;
+        }
+    }
+    </script>
+    {% else %}
+    <script>
+    window.switchLocale = function (locale) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('lang', locale);
+        window.location.href = url.toString();
+    }
+    </script>
+    {% endif %}
+</body>
+</html>

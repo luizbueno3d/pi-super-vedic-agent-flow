@@ -1,0 +1,270 @@
+{% extends "base.html" %}
+{% block title %}Compatibility — Vedic Astro{% endblock %}
+
+{% block content %}
+<h2>Compatibility — Guna Milan + Synastry</h2>
+<p class="subtitle">Traditional Moon matching plus broader Vedic synastry</p>
+
+<form method="get" class="card" style="margin-bottom:20px">
+    <div style="display:flex; gap:16px; align-items:end; flex-wrap:wrap">
+        <div>
+            <label style="color:var(--muted); font-size:0.85em">Person 1</label><br>
+            <select name="p1" style="background:var(--bg); color:var(--text); border:1px solid var(--border); padding:8px; border-radius:4px">
+                {% for p in profiles %}
+                <option value="{{ p.id }}" {% if p1 == p.id %}selected{% endif %}>{{ p.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label style="color:var(--muted); font-size:0.85em">Person 2</label><br>
+            <select name="p2" style="background:var(--bg); color:var(--text); border:1px solid var(--border); padding:8px; border-radius:4px">
+                {% for p in profiles %}
+                <option value="{{ p.id }}" {% if p2 == p.id %}selected{% endif %}>{{ p.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button type="submit" style="background:var(--accent); color:#111; border:none; padding:8px 20px; border-radius:4px; cursor:pointer; font-weight:600">Compare</button>
+    </div>
+</form>
+
+{% if guna_milan %}
+<div class="card" style="margin-top:20px; border-color:var(--blue)">
+    <h3>How To Read This</h3>
+    <p style="margin:0; line-height:1.7">
+        This page now has <strong>two layers</strong>. First comes <strong>Guna Milan</strong>, the traditional Moon-based marriage matching system.
+        After that comes <strong>Synastry</strong>, which compares how each person's planets activate the other's Ascendant, Moon, 7th house, 7th lord, and deeper relationship structure.
+        So think of Guna Milan as the first filter, and Synastry as the real relationship dynamics layer.
+    </p>
+</div>
+
+{% if synastry and synastry.natal_capacity %}
+<div class="grid grid-2" style="margin-top:20px">
+    <div class="card">
+        <h3>{{ person_1.name }} — Natal Relationship Capacity</h3>
+        <div style="font-size:2em; font-weight:bold; color:{% if synastry.natal_capacity.person_1.score >= 75 %}var(--green){% elif synastry.natal_capacity.person_1.score >= 60 %}var(--accent){% else %}var(--accent2){% endif %}">{{ synastry.natal_capacity.person_1.score }}/100</div>
+        <div style="margin:6px 0 10px">{{ synastry.natal_capacity.person_1.verdict }}</div>
+        <div style="color:var(--muted); font-size:0.9em; line-height:1.7; margin-bottom:10px">
+            This is an app-generated relationship foundation score of {{ person_1.name }}'s personal chart. It is based on the 7th house, 7th lord, Venus, Jupiter, afflictions, dignity, combustion, retrograde condition, and D9 support. It is not a classical standalone Jyotish score; it is a summary of how strong or strained the natal relationship structure looks before synastry.
+        </div>
+        <div style="color:var(--muted); line-height:1.7; margin-bottom:12px">{{ synastry.natal_capacity.person_1.summary }}</div>
+        <div style="margin-bottom:10px"><strong>Strengths</strong></div>
+        {% for item in synastry.natal_capacity.person_1.strengths %}
+        <div style="margin-bottom:8px; line-height:1.6">{{ item }}</div>
+        {% endfor %}
+        <div style="margin:12px 0 10px"><strong>Cautions</strong></div>
+        {% for item in synastry.natal_capacity.person_1.cautions %}
+        <div style="margin-bottom:8px; line-height:1.6; color:var(--muted)">{{ item }}</div>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <h3>{{ person_2.name }} — Natal Relationship Capacity</h3>
+        <div style="font-size:2em; font-weight:bold; color:{% if synastry.natal_capacity.person_2.score >= 75 %}var(--green){% elif synastry.natal_capacity.person_2.score >= 60 %}var(--accent){% else %}var(--accent2){% endif %}">{{ synastry.natal_capacity.person_2.score }}/100</div>
+        <div style="margin:6px 0 10px">{{ synastry.natal_capacity.person_2.verdict }}</div>
+        <div style="color:var(--muted); font-size:0.9em; line-height:1.7; margin-bottom:10px">
+            This is an app-generated relationship foundation score of {{ person_2.name }}'s personal chart. It is based on the 7th house, 7th lord, Venus, Jupiter, afflictions, dignity, combustion, retrograde condition, and D9 support. It is not a classical standalone Jyotish score; it is a summary of how strong or strained the natal relationship structure looks before synastry.
+        </div>
+        <div style="color:var(--muted); line-height:1.7; margin-bottom:12px">{{ synastry.natal_capacity.person_2.summary }}</div>
+        <div style="margin-bottom:10px"><strong>Strengths</strong></div>
+        {% for item in synastry.natal_capacity.person_2.strengths %}
+        <div style="margin-bottom:8px; line-height:1.6">{{ item }}</div>
+        {% endfor %}
+        <div style="margin:12px 0 10px"><strong>Cautions</strong></div>
+        {% for item in synastry.natal_capacity.person_2.cautions %}
+        <div style="margin-bottom:8px; line-height:1.6; color:var(--muted)">{{ item }}</div>
+        {% endfor %}
+    </div>
+</div>
+{% endif %}
+
+<!-- Profile cards -->
+<div class="grid grid-2">
+    <div class="card">
+        <h3>{{ person_1.name }}</h3>
+        <table>
+            <tr><td>Ascendant</td><td><strong>{{ person_1.ascendant }}</strong></td></tr>
+            <tr><td>Moon</td><td><strong>{{ person_1.moon_rashi }}</strong> ({{ person_1.moon_nakshatra }})</td></tr>
+            <tr><td>Sun</td><td><strong>{{ person_1.sun_rashi }}</strong></td></tr>
+        </table>
+    </div>
+    <div class="card">
+        <h3>{{ person_2.name }}</h3>
+        <table>
+            <tr><td>Ascendant</td><td><strong>{{ person_2.ascendant }}</strong></td></tr>
+            <tr><td>Moon</td><td><strong>{{ person_2.moon_rashi }}</strong> ({{ person_2.moon_nakshatra }})</td></tr>
+            <tr><td>Sun</td><td><strong>{{ person_2.sun_rashi }}</strong></td></tr>
+        </table>
+    </div>
+</div>
+
+<!-- Score banner -->
+<div class="card" style="margin-top:20px; text-align:center; border-color: {% if guna_milan.total >= 24 %}var(--green){% elif guna_milan.total >= 18 %}var(--accent){% else %}var(--accent2){% endif %}">
+    <div style="font-size:3em; font-weight:bold; color:{% if guna_milan.total >= 24 %}var(--green){% elif guna_milan.total >= 18 %}var(--accent){% else %}var(--accent2){% endif %}">
+        {{ guna_milan.total }}/{{ guna_milan.max }}
+    </div>
+    <div style="font-size:1.2em; margin:8px 0">{{ guna_milan.percentage }}%</div>
+    <div style="font-size:1em; color:var(--muted)">{{ guna_milan.verdict }}</div>
+</div>
+
+<!-- 8 Kootas breakdown -->
+<div class="card" style="margin-top:20px">
+    <h3>Ashtakoota Breakdown — 8 Kootas</h3>
+    <table>
+        <tr><th>Koota</th><th>Score</th><th>Max</th><th>Detail</th></tr>
+        {% for koota_name, koota in guna_milan.kootas.items() %}
+        <tr>
+            <td><strong>{{ koota_name }}</strong></td>
+            <td style="color: {% if koota.score == koota.max %}var(--green){% elif koota.score == 0 %}var(--accent2){% else %}var(--accent){% endif %}; font-weight:bold">
+                {{ koota.score }}
+            </td>
+            <td>/ {{ koota.max }}</td>
+            <td style="color:var(--muted)">{{ koota.detail }} - {{ guna_milan.explanations[koota_name] }}</td>
+        </tr>
+        {% endfor %}
+        <tr style="border-top:2px solid var(--accent)">
+            <td><strong>TOTAL</strong></td>
+            <td style="font-weight:bold; font-size:1.1em">{{ guna_milan.total }}</td>
+            <td>/ {{ guna_milan.max }}</td>
+            <td><strong>{{ guna_milan.verdict }}</strong> - {{ guna_milan.explanations['TOTAL'] }}</td>
+        </tr>
+    </table>
+</div>
+
+<!-- Visual bar -->
+<div class="card" style="margin-top:20px">
+    <h3>Score Visualization</h3>
+    <div style="background:var(--bg); border-radius:8px; height:30px; overflow:hidden; margin-top:10px">
+        <div style="background:{% if guna_milan.total >= 24 %}var(--green){% elif guna_milan.total >= 18 %}var(--accent){% else %}var(--accent2){% endif %}; height:100%; width:{{ guna_milan.percentage }}%; border-radius:8px; transition:width 1s"></div>
+    </div>
+    <div style="display:flex; justify-content:space-between; margin-top:4px; font-size:0.8em; color:var(--muted)">
+        <span>0</span>
+        <span>18 (Average)</span>
+        <span>24 (Good)</span>
+        <span>36 (Excellent)</span>
+    </div>
+</div>
+
+{% if synastry %}
+<div class="card" style="margin-top:20px; border-color:var(--blue)">
+    <h3>Synastry Snapshot</h3>
+    <p style="margin:0 0 10px; line-height:1.7">This is the distilled relationship picture after deduplicating the strongest signals instead of dumping every hit equally.</p>
+    <div style="line-height:1.8">
+        <div><strong>Attraction:</strong> {{ synastry.final_synthesis.attraction }}</div>
+        <div><strong>Emotional softness:</strong> {{ synastry.final_synthesis.emotional_softness }}</div>
+        <div><strong>Long-term stability:</strong> {{ synastry.final_synthesis.long_term_stability }}</div>
+        <div><strong>Karmic / pressure factors:</strong> {{ synastry.final_synthesis.karmic_pressure }}</div>
+    </div>
+    <div style="margin-top:10px; color:var(--muted); line-height:1.7">{{ synastry.final_synthesis.text }}</div>
+</div>
+
+<div class="card" style="margin-top:20px; border-color:var(--blue)">
+    <h3>Synastry Summary</h3>
+    <p style="margin:0 0 12px; line-height:1.7">
+        Synastry means we place one chart against the other and see how the planets activate each person's emotional life, attraction style, and partnership axis.
+        This is broader than Guna Milan because it uses much more of both charts.
+    </p>
+    <div class="grid grid-2">
+        <div>
+            <h4 style="color:var(--accent); margin-bottom:8px">Emotional Fit</h4>
+            {% for item in synastry.summary.emotional_fit %}
+            <div style="margin-bottom:8px; line-height:1.6"><strong>{{ item.title }}</strong><br>{{ item.detail }}</div>
+            {% endfor %}
+        </div>
+        <div>
+            <h4 style="color:var(--accent); margin-bottom:8px">Chemistry</h4>
+            {% for item in synastry.summary.chemistry %}
+            <div style="margin-bottom:8px; line-height:1.6"><strong>{{ item.title }}</strong><br>{{ item.detail }}</div>
+            {% endfor %}
+        </div>
+        <div>
+            <h4 style="color:var(--accent); margin-bottom:8px">Long-Term Potential</h4>
+            {% for item in synastry.summary.long_term %}
+            <div style="margin-bottom:8px; line-height:1.6"><strong>{{ item.title }}</strong><br>{{ item.detail }}</div>
+            {% endfor %}
+        </div>
+        <div>
+            <h4 style="color:var(--accent2); margin-bottom:8px">Pressure Points</h4>
+            {% for item in synastry.summary.pressure_points %}
+            <div style="margin-bottom:8px; line-height:1.6"><strong>{{ item.title }}</strong><br>{{ item.detail }}</div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<div class="grid grid-2" style="margin-top:20px">
+    <div class="card">
+        <h3>7th House / 7th Lord Focus</h3>
+        <p style="color:var(--muted); margin:0 0 12px; line-height:1.7">
+            This is the real partnership skeleton: how the two 7th houses and 7th lords are directly activated, contacted, supported, or pressured.
+        </p>
+        {% for item in synastry.seventh_axis[:8] %}
+        <div style="margin-bottom:10px; line-height:1.6">
+            <strong>{{ item.title }}</strong><br>{{ item.detail }}
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <h3>D9 Relationship Confirmation</h3>
+        <p style="color:var(--muted); margin:0 0 12px; line-height:1.7">
+            D9 is not a side note here. It checks whether the D1 relationship promise is supported at the deeper maturity layer of marriage and long-term bonding.
+        </p>
+        <div style="margin-bottom:10px; line-height:1.6">{{ synastry.d9_module.summary }}</div>
+        <div style="margin-bottom:10px; line-height:1.6"><strong>{{ person_1.name }}</strong>: Venus D9 {{ synastry.d9_module.person_1.venus_d9 }}, Jupiter D9 {{ synastry.d9_module.person_1.jupiter_d9 }}, 7th lord D9 {{ synastry.d9_module.person_1.seventh_lord_d9 }}</div>
+        <div style="margin-bottom:10px; line-height:1.6"><strong>{{ person_2.name }}</strong>: Venus D9 {{ synastry.d9_module.person_2.venus_d9 }}, Jupiter D9 {{ synastry.d9_module.person_2.jupiter_d9 }}, 7th lord D9 {{ synastry.d9_module.person_2.seventh_lord_d9 }}</div>
+        {% for item in synastry.d9_module.signals %}
+        <div style="margin-bottom:10px; line-height:1.6"><strong>{{ item.title }}</strong><br>{{ item.detail }}</div>
+        {% endfor %}
+    </div>
+</div>
+
+<div class="grid grid-2" style="margin-top:20px">
+    <div class="card">
+        <h3>Main Strengths</h3>
+        {% for item in (synastry.summary.emotional_fit[:2] + synastry.summary.chemistry[:2] + synastry.summary.long_term[:2])[:5] %}
+        <div style="margin-bottom:10px; line-height:1.6"><strong>{{ item.title }}</strong><br>{{ item.detail }}</div>
+        {% endfor %}
+    </div>
+
+    <div class="card">
+        <h3>Main Challenges</h3>
+        {% for item in synastry.summary.pressure_points[:5] %}
+        <div style="margin-bottom:10px; line-height:1.6"><strong>{{ item.title }}</strong><br>{{ item.detail }}</div>
+        {% endfor %}
+        <div style="margin-top:14px; padding:12px; background:rgba(255,255,255,0.03); border-radius:8px">
+            <strong>Manglik Interaction</strong>
+            <div style="margin-top:6px; line-height:1.6">{{ person_1.name }}: {{ synastry.manglik.person_1.severity }}</div>
+            <div style="line-height:1.6">{{ person_2.name }}: {{ synastry.manglik.person_2.severity }}</div>
+            <div style="color:var(--muted); margin-top:6px; line-height:1.6">{{ synastry.manglik.compatibility_note }}</div>
+        </div>
+    </div>
+</div>
+
+<details class="card" style="margin-top:20px">
+    <summary style="cursor:pointer; font-weight:600; color:var(--accent)">Technical Details</summary>
+    <div style="margin-top:14px" class="grid grid-2">
+        <div>
+            <h4 style="margin-bottom:10px; color:var(--accent)">Scored Signals</h4>
+            {% for item in synastry.technical_details[:20] %}
+            <div style="margin-bottom:10px; line-height:1.6">
+                <strong>{{ item.title }}</strong> ({{ item.category }}, {{ item.score }})<br>{{ item.detail }}
+            </div>
+            {% endfor %}
+        </div>
+        <div>
+            <h4 style="margin-bottom:10px; color:var(--accent)">Raw Contacts</h4>
+            {% for item in synastry.cross_conjunctions[:6] %}
+            <div style="margin-bottom:10px; line-height:1.6"><strong>{{ item.planet_1 }} + {{ item.planet_2 }}</strong> in {{ item.sign }} (orb {{ item.orb }}°)<br>{{ item.note }}</div>
+            {% endfor %}
+            {% for item in synastry.cross_aspects[:8] %}
+            <div style="margin-bottom:10px; line-height:1.6"><strong>{{ item.from }}</strong> in {{ item.from_sign }} aspects <strong>{{ item.to }}</strong> in {{ item.to_sign }}<br>{{ item.note }}</div>
+            {% endfor %}
+            {% for item in synastry.overlays[:10] %}
+            <div style="margin-bottom:10px; line-height:1.6"><strong>{{ item.source }} {{ item.planet }}</strong> -> {{ item.target }} {{ item.reference }} H{{ item.house }}<br>{{ item.note }}</div>
+            {% endfor %}
+        </div>
+    </div>
+</details>
+{% endif %}
+{% endif %}
+{% endblock %}

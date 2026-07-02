@@ -1,0 +1,289 @@
+{% extends "base.html" %}
+{% block title %}AI Interpretations — Vedic Astro{% endblock %}
+
+{% block content %}
+<h2>AI Interpretations</h2>
+<p class="subtitle">Configure an AI provider, then generate deeper layered readings that combine D1 with the Bhava Chalit Chart (BCC)</p>
+<div class="card" style="margin-bottom:20px; border-color:var(--blue)">
+    <h3>How The AI Reading Works</h3>
+    <p style="margin:0; line-height:1.7">
+        The reading is designed for people who are new to astrology, not only experts.
+        It explains what to look at first, why that layer matters, and how the next layer changes the picture.
+        In short: first the AI reads your base birth chart, then timing, then the Bhava Chalit manifestation layer, and only then does it synthesize the final meaning.
+    </p>
+    <p style="margin:12px 0 0; line-height:1.7">
+        Need the terminology in plain English? Read the
+        <a href="/basics?profile_id={{ profile_id }}" style="color:var(--blue)">Astrology Basics guide</a>.
+    </p>
+</div>
+
+<!-- Provider Selection -->
+<div class="card" style="margin-bottom:20px">
+    <h3>AI Provider</h3>
+    <p class="subtitle">Choose one provider to enable. Your API key is saved to your account for next time you log in.</p>
+
+    <div style="display:grid; grid-template-columns:repeat(auto-fill, minmax(200px, 1fr)); gap:12px; margin-top:12px">
+        {% for provider_id, provider in providers.items() %}
+        <div class="card" style="border-color:{% if provider.enabled %}var(--green){% else %}var(--border){% endif %}; cursor:pointer"
+             onclick="selectProvider('{{ provider_id }}')">
+            <div style="display:flex; justify-content:space-between; align-items:center">
+                <strong>{{ provider.label }}</strong>
+                {% if provider.enabled %}
+                <span class="badge badge-earth">Active</span>
+                {% endif %}
+            </div>
+            <div style="color:var(--muted); font-size:0.8em; margin-top:4px">
+                {% if provider_id == 'groq' %}Free tier available · Fast inference
+                {% elif provider_id == 'ollama' %}Local · No API key needed
+                {% elif provider_id == 'openrouter' %}100+ models · Pay per use
+                {% elif provider_id == 'openai_oauth' %}Local proxy · Uses ChatGPT/Codex login
+                {% elif provider_id == 'openai' %}GPT-4o, GPT-4o-mini
+                {% elif provider_id == 'anthropic' %}Claude Sonnet, Haiku
+                {% elif provider_id == 'minimax' %}M2.5, M2.7
+                {% elif provider_id == 'zai' %}GLM-5.1, GLM-5, GLM-4.7
+                {% elif provider_id == 'kilo' %}Gateway free router + free models
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Provider Settings -->
+<div class="card" style="margin-bottom:20px">
+    <h3>Provider Settings</h3>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:16px">
+        <div>
+            <label style="color:var(--muted); font-size:0.85em; display:block; margin-bottom:4px">Provider</label>
+            <select id="providerSelect" onchange="loadProviderSettings(this.value)"
+                style="width:100%; background:var(--bg); color:var(--text); border:1px solid var(--border); padding:10px; border-radius:4px">
+                {% for pid, p in providers.items() %}
+                <option value="{{ pid }}" {% if p.enabled %}selected{% endif %}>{{ p.label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div>
+            <label style="color:var(--muted); font-size:0.85em; display:block; margin-bottom:4px">Model</label>
+            <select id="modelSelect"
+                style="width:100%; background:var(--bg); color:var(--text); border:1px solid var(--border); padding:10px; border-radius:4px">
+            </select>
+        </div>
+    </div>
+
+    <div style="margin-top:16px">
+        <label style="color:var(--muted); font-size:0.85em; display:block; margin-bottom:4px">API Key</label>
+        <input type="password" id="apiKey" placeholder="sk-..."
+            style="width:100%; background:var(--bg); color:var(--text); border:1px solid var(--border); padding:10px; border-radius:4px; font-size:1em">
+        <div style="color:var(--muted); font-size:0.8em; margin-top:4px">
+            Saved for your signed-in account so it comes back next time you log in.
+        </div>
+    </div>
+
+    <div id="providerHint" style="margin-top:12px; color:var(--muted); font-size:0.85em; line-height:1.7"></div>
+
+    <div style="margin-top:16px; display:flex; gap:12px">
+        <button onclick="saveProvider()" style="background:var(--accent); color:#111; border:none; padding:10px 20px; border-radius:4px; cursor:pointer; font-weight:600">
+            Save & Enable
+        </button>
+        <button onclick="testConnection()" style="background:var(--card); color:var(--text); border:1px solid var(--border); padding:10px 20px; border-radius:4px; cursor:pointer">
+            Test Connection
+        </button>
+    </div>
+    <div id="settingsStatus" style="margin-top:10px; font-size:0.9em"></div>
+</div>
+
+<!-- Free Options Guide -->
+<div class="card" style="margin-bottom:20px; border-color: var(--green)">
+    <h3>Free Options</h3>
+    <table>
+        <tr><th>Provider</th><th>Free Models</th><th>Sign Up</th></tr>
+        <tr><td><strong>Groq</strong></td><td>llama-3.3-70b, llama-3.1-8b, gemma2-9b</td><td>groq.com</td></tr>
+        <tr><td><strong>Ollama</strong></td><td>Any local model (llama3.1, mistral, etc.)</td><td>ollama.ai (local install)</td></tr>
+        <tr><td><strong>OpenRouter</strong></td><td>Some free models, most very cheap</td><td>openrouter.ai</td></tr>
+        <tr><td><strong>ChatGPT OAuth (Local)</strong></td><td>Uses local proxy and your ChatGPT/Codex login</td><td>Local only</td></tr>
+    </table>
+</div>
+
+<div class="card" style="margin-bottom:20px; border-color:var(--blue)">
+    <h3>Local OAuth Proxy</h3>
+    <p style="margin:0; line-height:1.7">
+        <strong>ChatGPT OAuth (Local)</strong> is an experimental local-only option. It works through a community proxy running on your Mac at <code>http://127.0.0.1:10531/v1</code>.
+        It is useful for your local machine, but it will not work on Railway or for other devices unless that same local proxy is running on the same computer as the app.
+    </p>
+</div>
+
+<!-- Generate Reading -->
+<div class="card" style="margin-bottom:20px">
+    <h3>Generate AI Reading</h3>
+    <div style="display:flex; gap:16px; align-items:end; flex-wrap:wrap; margin-bottom:16px">
+        <div style="flex:1; min-width:200px">
+            <label style="color:var(--muted); font-size:0.85em">Profile</label><br>
+            <select id="readingProfile"
+                style="width:100%; background:var(--bg); color:var(--text); border:1px solid var(--border); padding:10px; border-radius:4px">
+                {% for p in profiles %}
+                <option value="{{ p.id }}" {% if p.id == profile_id %}selected{% endif %}>{{ p.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <button onclick="generateReading()" id="generateBtn"
+            style="background:var(--blue); color:white; border:none; padding:10px 24px; border-radius:4px; cursor:pointer; font-weight:600; font-size:1em">
+            Generate AI Reading
+        </button>
+    </div>
+
+    <div id="readingStatus" style="color:var(--muted); font-size:0.9em; margin-bottom:12px"></div>
+    <div id="readingResult" style="display:none; padding:16px; background:rgba(255,255,255,0.02); border-radius:8px; line-height:1.8; white-space:pre-wrap; font-size:0.95em"></div>
+</div>
+
+<!-- What the AI Sees -->
+<div class="card">
+    <h3>What the AI Receives</h3>
+    <p class="subtitle">Our calculated data is already highly structured, and the AI now analyzes it in multiple passes instead of one shallow shot</p>
+    <table>
+        <tr><th>Data Layer</th><th>What's Included</th></tr>
+        <tr><td>Positions</td><td>All 9 planets, exact degrees, nakshatras, padas, natal D1 houses</td></tr>
+        <tr><td>BCC / KP</td><td>Bhava Chalit Chart operative houses, KP ascendant shift, D1 -> BCC house changes</td></tr>
+        <tr><td>Rulerships</td><td>Which planet rules which house, where it's placed</td></tr>
+        <tr><td>Yogas</td><td>Raja, Dhana, Viparita, Gaja Kesari, Budhaditya, etc.</td></tr>
+        <tr><td>Doshas</td><td>Mangal, Kaal Sarpa, Sade Sati</td></tr>
+        <tr><td>Strength</td><td>Shadbala ranking, Ashtakavarga scores</td></tr>
+        <tr><td>Divisionals</td><td>D9, D10, plus topic-specific D7 and D12 summaries</td></tr>
+        <tr><td>Jaimini</td><td>Chara karakas, Atmakaraka/Darakaraka interpretation, Jaimini Raja Yoga</td></tr>
+        <tr><td>Bhavat Bhavam</td><td>Derivative-house logic by planet, showing secondary manifestation fields</td></tr>
+        <tr><td>Aspects</td><td>Conjunctions, Vedic Drishti</td></tr>
+        <tr><td>Timing</td><td>Current MD/AD/PD, with BCC house activation for dasha lords, plus Saturn/Jupiter transits</td></tr>
+    </table>
+    <div style="margin-top:12px; color:var(--muted); font-size:0.85em">
+        The AI does not calculate astrology from scratch. It receives the computed chart, BCC shifts, current dasha activations,
+        then builds the final reading layer by layer.
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const PROVIDER_MODELS = {{ provider_models_json | safe }};
+const PROVIDERS = {{ providers_json | safe }};
+
+function selectProvider(id) {
+    document.getElementById('providerSelect').value = id;
+    loadProviderSettings(id);
+}
+
+function loadProviderSettings(id) {
+    const models = PROVIDER_MODELS[id] || [];
+    const select = document.getElementById('modelSelect');
+    const hint = document.getElementById('providerHint');
+    select.innerHTML = '';
+    models.forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m;
+        opt.textContent = m;
+        select.appendChild(opt);
+    });
+
+    // Load saved settings
+    const p = PROVIDERS[id];
+    if (p) {
+        document.getElementById('apiKey').value = '';
+        document.getElementById('apiKey').placeholder = p.has_api_key ? 'Saved for this account - enter a new key only to replace it' : 'sk-...';
+        if (p.model && models.includes(p.model)) {
+            select.value = p.model;
+        }
+    }
+
+    if (id === 'openai_oauth') {
+        hint.innerHTML = 'No API key needed when the local OAuth proxy is running. Start it with <code>npx openai-oauth --port 10531</code>. This option is local-only.';
+    } else if (id === 'ollama') {
+        hint.innerHTML = 'No API key needed for local Ollama. Make sure the Ollama server is running on this machine.';
+    } else if (id === 'openrouter') {
+        hint.innerHTML = 'OpenRouter gives access to many models. Free models may be rate-limited for long readings.';
+    } else if (id === 'kilo') {
+        hint.innerHTML = 'Kilo Gateway is OpenAI-compatible and exposes several free models. You can use free models without a key, or add a Kilo API key for higher limits.';
+    } else if (id === 'zai') {
+        hint.innerHTML = 'Z.AI is OpenAI-compatible. Use your own Z.AI API key with models like GLM-5.1 directly, without going through Kilo.';
+    } else {
+        hint.textContent = '';
+    }
+}
+
+async function saveProvider() {
+    const id = document.getElementById('providerSelect').value;
+    const model = document.getElementById('modelSelect').value;
+    const apiKey = document.getElementById('apiKey').value;
+    const status = document.getElementById('settingsStatus');
+
+    try {
+        const resp = await fetch('/ai-settings', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({provider: id, model, api_key: apiKey, enabled: true}),
+        });
+        const data = await resp.json();
+        status.innerHTML = '<span style="color:var(--green)">' + (data.message || 'Saved!') + '</span>';
+    } catch (e) {
+        status.innerHTML = '<span style="color:var(--accent2)">Error: ' + e.message + '</span>';
+    }
+}
+
+async function testConnection() {
+    const id = document.getElementById('providerSelect').value;
+    const status = document.getElementById('settingsStatus');
+    status.textContent = 'Testing...';
+
+    try {
+        const resp = await fetch('/ai-test/' + id);
+        const data = await resp.json();
+        if (data.success) {
+            status.innerHTML = '<span style="color:var(--green)">' + data.message + '</span>';
+        } else {
+            status.innerHTML = '<span style="color:var(--accent2)">' + data.message + '</span>';
+        }
+    } catch (e) {
+        status.innerHTML = '<span style="color:var(--accent2)">Error: ' + e.message + '</span>';
+    }
+}
+
+async function generateReading() {
+    const profileId = document.getElementById('readingProfile').value;
+    const btn = document.getElementById('generateBtn');
+    const status = document.getElementById('readingStatus');
+    const result = document.getElementById('readingResult');
+
+    btn.disabled = true;
+    btn.textContent = 'Generating... (10-30s)';
+    status.textContent = 'Calculating chart data...';
+    result.style.display = 'none';
+
+    try {
+        const resp = await fetch('/llm-reading/' + profileId);
+        const raw = await resp.text();
+        let data;
+        try {
+            data = JSON.parse(raw);
+        } catch {
+            throw new Error(raw || ('HTTP ' + resp.status));
+        }
+        if (!resp.ok) {
+            throw new Error(data.detail || data.error || ('HTTP ' + resp.status));
+        }
+
+        if (data.reading) {
+            result.textContent = data.reading;
+            result.style.display = 'block';
+            status.innerHTML = '<span style="color:var(--green)">Reading generated via ' + (data.provider || 'AI') + '!</span>';
+        } else {
+            status.innerHTML = '<span style="color:var(--accent2)">No response. Check API key.</span>';
+        }
+    } catch (e) {
+        status.innerHTML = '<span style="color:var(--accent2)">Error: ' + e.message + '</span>';
+    }
+
+    btn.textContent = 'Generate AI Reading';
+    btn.disabled = false;
+}
+
+// Initialize
+loadProviderSettings(document.getElementById('providerSelect').value);
+</script>
+{% endblock %}

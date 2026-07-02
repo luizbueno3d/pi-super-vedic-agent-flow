@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Divisional Charts — {{ chart.name }}{% endblock %}
+
+{% block content %}
+<h2>Divisional Charts — {{ chart.name }}</h2>
+<p class="subtitle">Divisional charts help you zoom into specific life topics. We now separate the trusted core charts from advanced or still-verifying ones.</p>
+<div class="card" style="margin-bottom:20px; border-color:var(--blue)">
+    <h3>What These Charts Are</h3>
+    <p style="margin:0; line-height:1.7">
+        <span class="help-term" tabindex="0" data-help="Vargas, or divisional charts, are topic-specific support charts. They refine the birth chart rather than replacing it.">Divisional charts<span class="help-dot">i</span></span> are support charts. They do not replace the birth chart; they refine it.
+        A simple way to think about them: the D1 chart gives the main life structure, and these charts zoom in on specific topics.
+        For example, <span class="help-term" tabindex="0" data-help="D9 or Navamsha is the main divisional chart for relationship maturity, dharma, and deeper planetary support.">D9<span class="help-dot">i</span></span> is often used for marriage and inner maturity, <span class="help-term" tabindex="0" data-help="D10 or Dashamsha is the career and public-role divisional chart.">D10<span class="help-dot">i</span></span> for career, and <span class="help-term" tabindex="0" data-help="D7 or Saptamsha is used for children, fertility, and creative lineage.">D7<span class="help-dot">i</span></span> for children and creative lineage.
+    </p>
+</div>
+
+<div class="card" style="margin-bottom:20px; border-color:var(--accent)">
+    <h3>How To Read This Page</h3>
+    <p style="margin:0; line-height:1.7">
+        First trust the birth chart (D1). Then use <strong>D9</strong> and <strong>D10</strong> as the main confirmation charts.
+        The topic charts lower on the page are useful, but only for specific questions. Some higher vargas are intentionally hidden until their formulas are individually verified.
+    </p>
+</div>
+
+<div class="section-title">Core Varga Charts</div>
+<p class="subtitle">These are the safest and most useful divisional charts for general reading.</p>
+<div class="grid grid-2">
+    {% for varga_id, varga in core_vargas.items() %}
+    <div class="card">
+        <h3>{{ varga_id }} — {{ varga.name }}</h3>
+        <div class="subtitle">{{ varga.purpose }} · {{ varga.status }}</div>
+        <p style="color:var(--muted); font-size:0.9em; line-height:1.6; margin-bottom:12px">{{ varga.plain_english }}</p>
+        <div style="background:rgba(74,158,255,0.08); border:1px solid rgba(74,158,255,0.2); border-radius:8px; padding:10px 12px; margin-bottom:12px; font-size:0.92em; line-height:1.65">
+            <strong>Quick reading:</strong> {{ varga.reading.summary }}
+        </div>
+        <table>
+            <tr><th>Planet</th><th>Sign</th><th>House</th></tr>
+            {% for planet, sign in varga.signs.items() %}
+            <tr>
+                <td>{{ planet }}</td>
+                <td>{{ sign }}</td>
+                <td>H{{ varga.reading.planet_houses[planet] }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="section-title">Topic-Specific Varga Charts</div>
+<p class="subtitle">These are useful for focused questions, but they should not outrank D1, D9, or D10.</p>
+<div class="grid grid-3">
+    {% for varga_id, varga in topic_vargas.items() %}
+    <div class="card">
+        <h3>{{ varga_id }} — {{ varga.name }}</h3>
+        <div class="subtitle">{{ varga.purpose }} · {{ varga.status }}</div>
+        <p style="color:var(--muted); font-size:0.9em; line-height:1.6; margin-bottom:12px">{{ varga.plain_english }}</p>
+        <div style="background:rgba(74,158,255,0.08); border:1px solid rgba(74,158,255,0.2); border-radius:8px; padding:10px 12px; margin-bottom:12px; font-size:0.92em; line-height:1.65">
+            <strong>Quick reading:</strong> {{ varga.reading.summary }}
+        </div>
+        <table>
+            <tr><th>Planet</th><th>Sign</th><th>House</th></tr>
+            {% for planet, sign in varga.signs.items() %}
+            <tr>
+                <td>{{ planet }}</td>
+                <td>{{ sign }}</td>
+                <td>H{{ varga.reading.planet_houses[planet] }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+    {% endfor %}
+</div>
+
+<div class="section-title">Hidden For Now</div>
+<div class="card">
+    <h3>Advanced Vargas Under Review</h3>
+    <p style="margin:0 0 12px; line-height:1.7">
+        We are intentionally not showing every divisional chart yet. Some higher vargas are extremely sensitive to birth time,
+        method differences, or still need formula-by-formula verification. Hiding them is safer than pretending they are reliable.
+    </p>
+    <table>
+        <tr><th>Varga</th><th>What It Covers</th><th>Status</th></tr>
+        {% for varga_id, varga in hidden_vargas.items() %}
+        <tr>
+            <td><strong>{{ varga_id }} — {{ varga.name }}</strong></td>
+            <td>{{ varga.plain_english }}</td>
+            <td>{{ varga.status }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

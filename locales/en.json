@@ -1,0 +1,123 @@
+{
+  "app": {
+    "name": "Vedic Astro"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "divisionals": "Divisionals",
+    "analysis": "Analysis",
+    "reading": "Reading",
+    "ai_interpretations": "AI Interpretations",
+    "basics": "Basics",
+    "dasha": "Dasha",
+    "compatibility": "Compatibility",
+    "add_person": "+ Add Person",
+    "logout": "Logout",
+    "language": "Language"
+  },
+  "ai_dock": {
+    "title": "Ask AI",
+    "subtitle": "Ask about this page, this chart, or the current timing layer.",
+    "placeholder": "Ask about the current dasha, D1 promise, KP/BCC, transits, divisional charts, compatibility...",
+    "ask": "Ask",
+    "settings": "AI Settings",
+    "ready": "Ready. Using {provider}.",
+    "not_configured": "No model selected yet. Open AI Settings and save one.",
+    "empty_question": "Ask something first.",
+    "thinking": "Thinking...",
+    "response_error": "Could not get AI response.",
+    "settings_alert_suffix": " Go to AI Interpretations to configure it.",
+    "no_answer": "No answer returned.",
+    "answered_via": "Answered via {provider}",
+    "error_prefix": "Error: "
+  },
+  "login": {
+    "title": "Login - Vedic Astro",
+    "heading": "Protected Access",
+    "intro": "This app contains private stored charts and readings. Sign in with your own account to access only your saved birth data and readings.",
+    "session_hint": "Session stays active in this browser until you log out.",
+    "firebase_enabled": "Firebase auth is enabled for this deployment.",
+    "google": "Continue with Google",
+    "email_section": "Or sign in with email and password",
+    "email_placeholder": "Email",
+    "password_placeholder": "Password",
+    "email_sign_in": "Sign in with Firebase",
+    "create_account": "Create account",
+    "firebase_not_configured": "Firebase auth is not configured for this deployment yet.",
+    "firebase_login_failed": "Firebase login failed"
+  },
+  "products": {
+    "life_map": {
+      "title": "Life Map Reading",
+      "description": "A structured Vedic astrology life map combining D1, KP/Bhava Chalit, current dasha, Jaimini indicators, strengths, tensions, and practical guidance."
+    },
+    "cosmic_compass": {
+      "title": "Cosmic Compass",
+      "description": "A Vedic astrology travel and relocation guide that scores how a destination supports a chosen intention."
+    }
+  },
+  "stored_reading": {
+    "method": {
+      "eyebrow": "Method",
+      "title": "How this reading was made",
+      "snapshot": "This report is generated from the chart snapshot stored when the reading was created, so the customer page does not recalculate or expose expert data.",
+      "hierarchy": "D1/Rashi is the main birth chart and the foundation of the interpretation. KP and Bhava Chalit are used to refine how those themes may show up in lived experience.",
+      "refinement": "D9, D10, and Jaimini indicators add confirmation and nuance; they do not replace the main chart. Timing is read through the current dasha, or planetary life period.",
+      "safety": "Astrology is treated as a reflective map, not a fixed verdict. Use the reading for perspective and practical choices, not fear or fatalism."
+    }
+  },
+  "checkout": {
+    "eyebrow": "Paid reading",
+    "heading": "Life Map Reading",
+    "intro": "Buy a structured Vedic astrology life map for the selected birth profile. Checkout uses the server-side launch campaign price.",
+    "profile_label": "Birth profile",
+    "language_label": "Reading language",
+    "price_label": "Current price",
+    "confirm_title": "Confirm your birth data",
+    "confirm_intro": "Your Life Map is based on these details. Please review them before payment.",
+    "confirm_date": "Date of birth",
+    "confirm_time": "Time of birth",
+    "confirm_place": "Birth place",
+    "confirm_timezone": "Timezone",
+    "confirm_language": "Reading language",
+    "confirm_checkbox": "I confirm these birth details and the reading language are correct.",
+    "confirm_required": "Please confirm your birth data before continuing to checkout.",
+    "campaign_first_100": "Launch campaign: first 100 paid readings",
+    "campaign_next_100": "Launch campaign: next 100 paid readings",
+    "campaign_standard": "Standard price",
+    "buy": "Buy Reading",
+    "continue_checkout": "Continue Checkout",
+    "opening_checkout": "Creating secure Stripe Checkout...",
+    "checkout_error": "Could not start checkout.",
+    "status_title": "Order status",
+    "status_pending_payment": "Pending payment",
+    "status_paid": "Paid",
+    "status_generating": "Generating",
+    "status_complete": "Complete",
+    "status_failed": "Failed",
+    "status_cancelled": "Cancelled",
+    "status_refunded": "Refunded",
+    "success": "Stripe returned successfully. If payment is confirmed, the order will show as paid.",
+    "cancelled": "Checkout was cancelled. You can start a new checkout when ready.",
+    "missing_order": "The returned order could not be found for this account.",
+    "generate": "Generate Reading",
+    "generating": "Generating stored reading...",
+    "generate_blocked": "Generation is blocked until Stripe confirms payment.",
+    "generate_error": "Could not generate reading.",
+    "generated": "Reading generated and stored. Open it from the new button.",
+    "already_generated": "Reading already generated and stored.",
+    "open_reading": "Open Reading",
+    "refresh": "Refresh status",
+    "intake_title": "Tell us what this reading should help with",
+    "intake_intro": "Optional but recommended: these answers guide the final practical section after the core chart reading is complete.",
+    "intake_main_focus": "Main question or decision",
+    "intake_main_focus_placeholder": "Example: Should I launch now, change career, move, or focus on relationships?",
+    "intake_main_focus_help": "We use this as context, not as a replacement for the astrology.",
+    "intake_career_money": "Career, work, or money",
+    "intake_relationships_family": "Relationships, family, or intimacy",
+    "intake_health_energy": "Health, energy, stress, or emotional pattern",
+    "intake_spiritual_creative": "Spiritual, creative, or purpose question",
+    "intake_additional_context": "Anything else to know",
+    "intake_optional_placeholder": "Optional — short answers are fine"
+  }
+}

@@ -1,0 +1,32 @@
+# Super Vedic Astrology - Backend Requirements
+
+# Core
+pyswisseph>=2.10
+fastapi>=0.110,<0.116
+uvicorn>=0.29
+pydantic>=2.0
+jinja2>=3.0,<3.2
+aiofiles>=23.0
+python-multipart>=0.0.5
+requests>=2.31
+starlette>=0.36,<0.42
+itsdangerous>=2.2
+timezonefinder>=6.5
+firebase-admin>=6.5
+python-dotenv>=1.0
+
+# Agent System
+httpx>=0.27.0
+asyncio-throttle>=1.0.2
+
+# Database (PostgreSQL)
+psycopg2-binary>=2.9.9
+sqlalchemy>=2.0.25
+alembic>=1.13.1
+
+# Cache (Redis)
+redis>=5.0.1
+hiredis>=3.0.0
+
+# Monitoring
+prometheus-client>=0.20.0

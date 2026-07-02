@@ -1,0 +1,226 @@
+{% extends "base.html" %}
+
+{% block title %}Commercial Reading Review #{{ order.id }}{% endblock %}
+
+{% block content %}
+<style>
+    .admin-review-header {
+        display: flex;
+        justify-content: space-between;
+        gap: 16px;
+        align-items: flex-start;
+        margin-bottom: 18px;
+    }
+    .admin-review-header h1 {
+        color: var(--accent);
+        font-size: 1.5rem;
+        margin-bottom: 6px;
+    }
+    .admin-review-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        justify-content: flex-end;
+    }
+    .admin-review-pill {
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        color: var(--muted);
+        padding: 5px 10px;
+        font-size: 0.78rem;
+    }
+    .admin-review-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(340px, 0.85fr);
+        gap: 18px;
+        align-items: start;
+    }
+    .admin-reading-section {
+        border-top: 1px solid var(--border);
+        padding-top: 14px;
+        margin-top: 14px;
+    }
+    .admin-reading-section h3 {
+        color: var(--accent);
+        margin-bottom: 10px;
+        text-transform: none;
+        letter-spacing: 0;
+        font-size: 1rem;
+    }
+    .admin-reading-section p,
+    .admin-reading-section li {
+        line-height: 1.65;
+        color: var(--text);
+    }
+    .admin-fact-grid {
+        display: grid;
+        gap: 12px;
+    }
+    .admin-fact-list {
+        display: grid;
+        gap: 8px;
+        font-size: 0.88rem;
+    }
+    .admin-fact-row {
+        display: grid;
+        grid-template-columns: 110px 1fr;
+        gap: 10px;
+        border-bottom: 1px solid rgba(45,45,74,0.55);
+        padding-bottom: 8px;
+    }
+    .admin-fact-row span {
+        color: var(--muted);
+    }
+    .admin-review-pre {
+        overflow: auto;
+        max-height: 420px;
+        background: #090914;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 12px;
+        color: #d8d8e8;
+        font-size: 0.78rem;
+        line-height: 1.5;
+        white-space: pre-wrap;
+    }
+    @media (max-width: 920px) {
+        .admin-review-layout { grid-template-columns: 1fr; }
+        .admin-review-header { display: block; }
+        .admin-review-meta { justify-content: flex-start; margin-top: 10px; }
+    }
+</style>
+
+<div class="admin-review-header">
+    <div>
+        <h1>Commercial Reading Review #{{ order.id }}</h1>
+        <p class="subtitle">Internal review for stored customer output and factual chart snapshots.</p>
+        <p class="subtitle"><a href="/admin/life-map-launch-checklist">Life Map launch checklist</a></p>
+    </div>
+    <div class="admin-review-meta">
+        <span class="admin-review-pill">{{ order.product_code | e }}</span>
+        <span class="admin-review-pill">Order {{ order.status | e }}</span>
+        <span class="admin-review-pill">Reading {{ reading.status | e }}</span>
+        <span class="admin-review-pill">{{ order.locale | e }}</span>
+    </div>
+</div>
+
+<div class="admin-review-layout">
+    <article class="card">
+        <h3>Stored Customer Output</h3>
+        <p class="subtitle">{{ content.title | e }}{% if content.summary %} - {{ content.summary | e }}{% endif %}</p>
+        {% if content.sections %}
+            {% for section in content.sections %}
+            <section class="admin-reading-section">
+                <h3>{{ "%02d"|format(section.number) }}. {{ section.title | e }}</h3>
+                {% for paragraph in section.paragraphs %}
+                <p>{{ paragraph | e }}</p>
+                {% endfor %}
+                {% if section.bullets %}
+                <ul>
+                    {% for bullet in section.bullets %}
+                    <li>{{ bullet | e }}</li>
+                    {% endfor %}
+                </ul>
+                {% endif %}
+                {% if section.summary %}
+                <p><strong>Summary:</strong> {{ section.summary | e }}</p>
+                {% endif %}
+            </section>
+            {% endfor %}
+        {% elif reading.content_markdown %}
+            <pre class="admin-review-pre">{{ reading.content_markdown | e }}</pre>
+        {% else %}
+            <p>No stored customer content is available.</p>
+        {% endif %}
+    </article>
+
+    <aside class="admin-fact-grid">
+        <section class="card">
+            <h3>Generation Status</h3>
+            <div class="admin-fact-list">
+                <div class="admin-fact-row"><span>Owner</span><strong>{{ order.owner_email | e }}</strong></div>
+                <div class="admin-fact-row"><span>Profile</span><strong>#{{ order.profile_id }}</strong></div>
+                <div class="admin-fact-row"><span>Generated</span><strong>{{ (reading.generated_at or 'Not recorded') | e }}</strong></div>
+                <div class="admin-fact-row"><span>Provider</span><strong>{{ (reading.model_provider or 'unknown') | e }}</strong></div>
+                <div class="admin-fact-row"><span>Model</span><strong>{{ (reading.model_name or 'unknown') | e }}</strong></div>
+                <div class="admin-fact-row"><span>Prompt</span><strong>{{ (reading.prompt_version or 'none') | e }}</strong></div>
+                <div class="admin-fact-row"><span>Template</span><strong>{{ (reading.template_version or 'unknown') | e }}</strong></div>
+            </div>
+            {% if reading.status == 'failed' %}
+            <p class="subtitle" style="margin-top:12px">{{ reading.error_message | e }}</p>
+            <form method="post" action="/admin/reading-orders/{{ order.id | e }}/retry-generation" style="margin-top:12px">
+                <input type="hidden" name="csrf_token" value="{{ admin_csrf_token | e }}">
+                <button class="btn-primary" type="submit">Retry generation</button>
+            </form>
+            {% endif %}
+        </section>
+
+        <section class="card">
+            <h3>Profile Snapshot</h3>
+            <div class="admin-fact-list">
+                {% for key, value in facts.profile.items() %}
+                <div class="admin-fact-row"><span>{{ key | replace('_', ' ') | title }}</span><strong>{{ value | e }}</strong></div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="card">
+            <h3>D1 Anchors</h3>
+            <div class="admin-fact-list">
+                {% for anchor in facts.d1_anchors %}
+                <div class="admin-fact-row">
+                    <span>{{ anchor.label | e }}</span>
+                    <strong>{{ anchor.rashi | default('') | e }} H{{ anchor.house | default('') }} · {{ anchor.nakshatra | default('') | e }} pada {{ anchor.pada | default('') }}</strong>
+                </div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="card">
+            <h3>Current Dasha Lords</h3>
+            <div class="admin-fact-list">
+                {% for dasha in facts.current_dasha_lords %}
+                <div class="admin-fact-row"><span>{{ dasha.label | e }}</span><strong>{{ dasha.lord | e }} · {{ dasha.start | e }} to {{ dasha.end | e }}</strong></div>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section class="card">
+            <h3>KP / Bhava Chalit Shifts</h3>
+            {% if facts.kp_bhava_chalit_shifts %}
+            <div class="admin-fact-list">
+                {% for shift in facts.kp_bhava_chalit_shifts %}
+                <div class="admin-fact-row">
+                    <span>{{ shift.planet | e }}</span>
+                    <strong>D1 H{{ shift.d1_house }} -> KP H{{ shift.kp_house }} · {{ shift.sub_lord | e }}</strong>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <p class="subtitle">No planet house shifts recorded.</p>
+            {% endif %}
+        </section>
+
+        <section class="card">
+            <h3>Jaimini Karakas</h3>
+            <div class="admin-fact-list">
+                {% if facts.jaimini.atma_karaka %}
+                <div class="admin-fact-row"><span>Atma</span><strong>{{ facts.jaimini.atma_karaka.planet | e }}</strong></div>
+                {% endif %}
+                {% if facts.jaimini.amatya_karaka %}
+                <div class="admin-fact-row"><span>Amatya</span><strong>{{ facts.jaimini.amatya_karaka.planet | e }}</strong></div>
+                {% endif %}
+                {% for karaka in facts.jaimini.all_karakas %}
+                <div class="admin-fact-row"><span>{{ karaka.role | e }}</span><strong>{{ karaka.planet | e }}</strong></div>
+                {% endfor %}
+            </div>
+        </section>
+    </aside>
+</div>
+
+<section class="card" style="margin-top:18px">
+    <h3>Raw Factual Snapshots</h3>
+    <p class="subtitle">Admin-only stored profile, calculation, and Jaimini snapshots used to verify the customer output.</p>
+    <pre class="admin-review-pre">{{ raw_snapshots | tojson | e }}</pre>
+</section>
+{% endblock %}

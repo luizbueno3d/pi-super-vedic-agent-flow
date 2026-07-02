@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block title %}Life Map Launch Checklist{% endblock %}
+
+{% block content %}
+<style>
+    .admin-checklist-header {
+        margin-bottom: 18px;
+    }
+    .admin-checklist-header h1 {
+        color: var(--accent);
+        font-size: 1.5rem;
+        margin-bottom: 6px;
+    }
+    .admin-checklist-pre {
+        overflow: auto;
+        background: #090914;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 16px;
+        color: #d8d8e8;
+        font-size: 0.9rem;
+        line-height: 1.6;
+        white-space: pre-wrap;
+    }
+</style>
+
+<div class="admin-checklist-header">
+    <h1>Life Map Launch Checklist</h1>
+    <p class="subtitle">Admin-only rendering of the local launch operations checklist.</p>
+</div>
+
+<article class="card">
+    <pre class="admin-checklist-pre">{{ checklist_markdown | e }}</pre>
+</article>
+{% endblock %}

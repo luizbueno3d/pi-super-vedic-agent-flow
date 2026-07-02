@@ -1,0 +1,123 @@
+{
+  "app": {
+    "name": "Vedic Astro"
+  },
+  "nav": {
+    "dashboard": "Painel",
+    "divisionals": "Divisionais",
+    "analysis": "Análise",
+    "reading": "Leitura",
+    "ai_interpretations": "Interpretações com IA",
+    "basics": "Fundamentos",
+    "dasha": "Dasha",
+    "compatibility": "Compatibilidade",
+    "add_person": "+ Adicionar pessoa",
+    "logout": "Sair",
+    "language": "Idioma"
+  },
+  "ai_dock": {
+    "title": "Perguntar à IA",
+    "subtitle": "Pergunte sobre esta página, este mapa ou o período astrológico atual.",
+    "placeholder": "Pergunte sobre o dasha atual, promessa do D1, KP/BCC, trânsitos, mapas divisionais, compatibilidade...",
+    "ask": "Perguntar",
+    "settings": "Configurar IA",
+    "ready": "Pronto. Usando {provider}.",
+    "not_configured": "Nenhum modelo selecionado. Abra as configurações de IA e salve um modelo.",
+    "empty_question": "Escreva uma pergunta primeiro.",
+    "thinking": "Pensando...",
+    "response_error": "Não foi possível obter resposta da IA.",
+    "settings_alert_suffix": " Abra Interpretações com IA para configurar.",
+    "no_answer": "Nenhuma resposta retornada.",
+    "answered_via": "Respondido via {provider}",
+    "error_prefix": "Erro: "
+  },
+  "login": {
+    "title": "Login - Vedic Astro",
+    "heading": "Acesso Protegido",
+    "intro": "Este app contém mapas e leituras privadas. Entre com sua própria conta para acessar apenas seus dados de nascimento e leituras salvas.",
+    "session_hint": "A sessão permanece ativa neste navegador até você sair.",
+    "firebase_enabled": "A autenticação Firebase está ativa neste ambiente.",
+    "google": "Continuar com Google",
+    "email_section": "Ou entre com email e senha",
+    "email_placeholder": "Email",
+    "password_placeholder": "Senha",
+    "email_sign_in": "Entrar com Firebase",
+    "create_account": "Criar conta",
+    "firebase_not_configured": "A autenticação Firebase ainda não está configurada neste ambiente.",
+    "firebase_login_failed": "Falha no login com Firebase"
+  },
+  "products": {
+    "life_map": {
+      "title": "Mapa de Vida Védico",
+      "description": "Uma leitura védica estruturada que combina D1, KP/Bhava Chalit, dasha atual, indicadores de Jaimini, forças, tensões e orientação prática."
+    },
+    "cosmic_compass": {
+      "title": "Bússola Cósmica",
+      "description": "Um guia védico de viagem e relocação que pontua como um destino apoia uma intenção escolhida."
+    }
+  },
+  "stored_reading": {
+    "method": {
+      "eyebrow": "Método",
+      "title": "Como esta leitura foi feita",
+      "snapshot": "Este relatório é gerado a partir do snapshot do mapa salvo quando a leitura foi criada, então a página do cliente não recalcula nem expõe dados técnicos.",
+      "hierarchy": "D1/Rashi é o mapa natal principal e a base da interpretação. KP e Bhava Chalit são usados para refinar como esses temas podem aparecer na vida prática.",
+      "refinement": "D9, D10 e indicadores de Jaimini acrescentam confirmação e nuance; eles não substituem o mapa principal. O timing é lido pelo dasha atual, ou período planetário de vida.",
+      "safety": "A astrologia é tratada como um mapa de reflexão, não como uma sentença fixa. Use a leitura para perspectiva e escolhas práticas, não para medo ou fatalismo."
+    }
+  },
+  "checkout": {
+    "eyebrow": "Leitura paga",
+    "heading": "Mapa de Vida Védico",
+    "intro": "Compre um mapa de vida védico estruturado para o perfil de nascimento selecionado. O checkout usa o preço da campanha calculado no servidor.",
+    "profile_label": "Perfil de nascimento",
+    "language_label": "Idioma da leitura",
+    "price_label": "Preço atual",
+    "confirm_title": "Confirme seus dados de nascimento",
+    "confirm_intro": "Seu Mapa de Vida é baseado nestes dados. Revise antes do pagamento.",
+    "confirm_date": "Data de nascimento",
+    "confirm_time": "Hora de nascimento",
+    "confirm_place": "Local de nascimento",
+    "confirm_timezone": "Fuso horário",
+    "confirm_language": "Idioma da leitura",
+    "confirm_checkbox": "Confirmo que estes dados de nascimento e o idioma da leitura estão corretos.",
+    "confirm_required": "Confirme seus dados de nascimento antes de continuar para o checkout.",
+    "campaign_first_100": "Campanha de lançamento: primeiras 100 leituras pagas",
+    "campaign_next_100": "Campanha de lançamento: próximas 100 leituras pagas",
+    "campaign_standard": "Preço normal",
+    "buy": "Comprar leitura",
+    "continue_checkout": "Continuar checkout",
+    "opening_checkout": "Criando checkout seguro no Stripe...",
+    "checkout_error": "Não foi possível iniciar o checkout.",
+    "status_title": "Status do pedido",
+    "status_pending_payment": "Aguardando pagamento",
+    "status_paid": "Pago",
+    "status_generating": "Gerando",
+    "status_complete": "Concluído",
+    "status_failed": "Falhou",
+    "status_cancelled": "Cancelado",
+    "status_refunded": "Reembolsado",
+    "success": "O Stripe retornou com sucesso. Se o pagamento foi confirmado, o pedido aparecerá como pago.",
+    "cancelled": "O checkout foi cancelado. Você pode iniciar um novo checkout quando quiser.",
+    "missing_order": "O pedido retornado não foi encontrado nesta conta.",
+    "generate": "Gerar leitura",
+    "generating": "Gerando leitura armazenada...",
+    "generate_blocked": "A geração fica bloqueada até o Stripe confirmar o pagamento.",
+    "generate_error": "Não foi possível gerar a leitura.",
+    "generated": "Leitura gerada e armazenada. Abra pelo novo botão.",
+    "already_generated": "Leitura já gerada e armazenada.",
+    "open_reading": "Abrir leitura",
+    "refresh": "Atualizar status",
+    "intake_title": "Conte o que esta leitura deve ajudar a esclarecer",
+    "intake_intro": "Opcional, mas recomendado: estas respostas orientam a parte prática final depois da leitura central do mapa estar completa.",
+    "intake_main_focus": "Pergunta ou decisão principal",
+    "intake_main_focus_placeholder": "Exemplo: Devo lançar agora, mudar de carreira, me mudar ou focar nos relacionamentos?",
+    "intake_main_focus_help": "Usamos isso como contexto, não como substituto da astrologia.",
+    "intake_career_money": "Carreira, trabalho ou dinheiro",
+    "intake_relationships_family": "Relacionamentos, família ou intimidade",
+    "intake_health_energy": "Saúde, energia, estresse ou padrão emocional",
+    "intake_spiritual_creative": "Questão espiritual, criativa ou de propósito",
+    "intake_additional_context": "Algo mais que devemos saber",
+    "intake_optional_placeholder": "Opcional — respostas curtas já ajudam"
+  }
+}

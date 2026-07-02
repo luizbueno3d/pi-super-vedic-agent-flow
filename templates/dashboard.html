@@ -1,0 +1,1193 @@
+{% extends "base.html" %}
+{% block title %}{{ chart.name }} — Vedic Astro{% endblock %}
+
+{% block content %}
+<style>
+.dasha-chip, .dasha-link {
+    border: 1px solid var(--blue);
+    background: transparent;
+    color: var(--blue);
+    border-radius: 999px;
+    padding: 7px 12px;
+    font-size: 0.86em;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+}
+.dasha-chip.active {
+    background: var(--blue);
+    color: white;
+}
+.dasha-panel-title {
+    font-size: 0.92em;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    margin: 0 0 10px;
+    color: var(--accent);
+}
+.dasha-now td {
+    background: rgba(74, 158, 255, 0.08);
+}
+.dasha-row-past td {
+    color: color-mix(in srgb, var(--muted) 88%, white 12%);
+}
+.dasha-row-future td {
+    color: color-mix(in srgb, white 92%, var(--blue) 8%);
+}
+.dasha-row-current td {
+    background: rgba(74, 158, 255, 0.12);
+}
+.dasha-mini-timeline {
+    display: flex;
+    gap: 6px;
+    margin: 14px 0 18px;
+    flex-wrap: wrap;
+}
+.dasha-now-marker {
+    display: block;
+    font-size: 0.72em;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 6px;
+}
+.dasha-now-marker::after {
+    content: '';
+    display: block;
+    width: 2px;
+    height: 14px;
+    margin: 3px auto 0;
+    background: linear-gradient(180deg, var(--accent), rgba(240,165,0,0.1));
+}
+.dasha-mini-segment {
+    position: relative;
+    min-width: 64px;
+    flex: 1 1 72px;
+    padding: 9px 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.08);
+    background: rgba(255,255,255,0.03);
+    cursor: pointer;
+}
+.dasha-mini-segment strong,
+.dasha-mini-segment small {
+    display: block;
+}
+.dasha-mini-segment small {
+    margin-top: 4px;
+    color: var(--muted);
+}
+.dasha-mini-segment.is-past {
+    opacity: 0.55;
+}
+.dasha-mini-segment.is-current {
+    background: linear-gradient(135deg, rgba(74,158,255,0.3), rgba(240,165,0,0.18));
+    border-color: rgba(74,158,255,0.6);
+    box-shadow: 0 0 0 1px rgba(74,158,255,0.15) inset;
+}
+.dasha-mini-segment.is-future {
+    background: rgba(255,255,255,0.045);
+}
+.dasha-blurb {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: 0.88em;
+    line-height: 1.6;
+}
+.reading-commerce {
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 20px;
+    border-color: rgba(240,165,0,0.42);
+    background:
+        radial-gradient(circle at 12% 10%, rgba(240,165,0,0.18), transparent 34%),
+        radial-gradient(circle at 92% 18%, rgba(74,158,255,0.16), transparent 32%),
+        linear-gradient(135deg, rgba(255,255,255,0.045), rgba(255,255,255,0.015));
+}
+.reading-commerce::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: linear-gradient(120deg, transparent 0 46%, rgba(255,255,255,0.045) 47% 48%, transparent 49% 100%);
+}
+.reading-commerce > * {
+    position: relative;
+    z-index: 1;
+}
+.reading-commerce-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+.reading-commerce-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--accent);
+    font-size: 0.72em;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 7px;
+}
+.reading-commerce h3 {
+    margin-bottom: 8px;
+    font-size: 1.08em;
+}
+.reading-commerce-text {
+    max-width: 720px;
+    color: color-mix(in srgb, var(--text) 86%, var(--muted) 14%);
+    line-height: 1.65;
+    margin: 0;
+}
+.reading-commerce-price {
+    min-width: 160px;
+    padding: 12px 14px;
+    border: 1px solid rgba(240,165,0,0.32);
+    border-radius: 12px;
+    background: rgba(15,15,26,0.46);
+    text-align: right;
+}
+.reading-commerce-price small {
+    display: block;
+    color: var(--muted);
+    font-size: 0.75em;
+    margin-bottom: 4px;
+}
+.reading-commerce-price strong {
+    color: var(--accent);
+    font-size: 1.35em;
+}
+.reading-commerce-meta {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 10px;
+    margin: 16px 0;
+}
+.reading-commerce-meta div {
+    border: 1px solid rgba(255,255,255,0.07);
+    background: rgba(0,0,0,0.12);
+    border-radius: 10px;
+    padding: 10px 12px;
+}
+.reading-commerce-meta small {
+    display: block;
+    color: var(--muted);
+    margin-bottom: 4px;
+}
+.reading-commerce-confirmation {
+    border: 1px solid rgba(240,165,0,0.24);
+    background: rgba(0,0,0,0.14);
+    border-radius: 10px;
+    padding: 12px 14px;
+    margin: 16px 0;
+}
+.reading-commerce-confirmation-title {
+    color: var(--text);
+    font-weight: 800;
+    margin-bottom: 5px;
+}
+.reading-commerce-confirmation p {
+    color: var(--muted);
+    margin: 0 0 10px;
+    line-height: 1.55;
+}
+.reading-commerce-intake {
+    border: 1px solid rgba(74,158,255,0.22);
+    background: rgba(0,0,0,0.10);
+    border-radius: 12px;
+    padding: 14px;
+    margin: 16px 0;
+}
+.reading-commerce-intake-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+}
+.reading-commerce-intake label {
+    display: grid;
+    gap: 6px;
+    color: var(--text);
+    font-weight: 700;
+    font-size: 0.9em;
+}
+.reading-commerce-intake textarea {
+    width: 100%;
+    min-height: 74px;
+    resize: vertical;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 9px;
+    background: rgba(255,255,255,0.05);
+    color: var(--text);
+    padding: 9px 10px;
+    font: inherit;
+    font-weight: 400;
+}
+.reading-commerce-intake small {
+    color: var(--muted);
+    font-weight: 400;
+    line-height: 1.45;
+}
+.reading-commerce-confirmation dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+    gap: 8px;
+    margin: 0 0 12px;
+}
+.reading-commerce-confirmation dl div {
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 8px;
+    padding: 8px 10px;
+}
+.reading-commerce-confirmation dt {
+    color: var(--muted);
+    font-size: 0.78em;
+    margin-bottom: 3px;
+}
+.reading-commerce-confirmation dd {
+    margin: 0;
+    color: var(--text);
+    font-weight: 700;
+}
+.reading-commerce-confirmation-check {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    color: var(--text);
+    line-height: 1.45;
+    cursor: pointer;
+}
+.reading-commerce-confirmation-check input {
+    margin-top: 3px;
+}
+.reading-commerce-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+.reading-commerce-button {
+    border: 0;
+    border-radius: 999px;
+    padding: 10px 16px;
+    background: linear-gradient(135deg, var(--accent), #ffd166);
+    color: #15120b;
+    font-weight: 800;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+.reading-commerce-button.secondary {
+    background: rgba(74,158,255,0.12);
+    color: var(--blue);
+    border: 1px solid rgba(74,158,255,0.45);
+}
+.reading-commerce-button:disabled {
+    opacity: 0.55;
+    cursor: wait;
+}
+.reading-commerce-status {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 10px;
+    background: rgba(0,0,0,0.13);
+    color: var(--muted);
+}
+.reading-commerce-status strong {
+    color: var(--text);
+}
+.reading-status-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    margin-left: 6px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.08);
+    color: var(--text);
+    font-size: 0.78em;
+    font-weight: 700;
+}
+.reading-status-paid,
+.reading-status-complete {
+    background: rgba(78,204,163,0.16);
+    color: var(--green);
+}
+.reading-status-pending_payment {
+    background: rgba(240,165,0,0.14);
+    color: var(--accent);
+}
+.reading-status-cancelled,
+.reading-status-failed {
+    background: rgba(233,69,96,0.14);
+    color: var(--accent2);
+}
+</style>
+<h2 style="margin-bottom:4px">
+    {{ chart.name }}
+    <a href="/edit/{{ profile_id }}" style="background:var(--card); border:1px solid var(--accent); color:var(--accent); padding:4px 10px; border-radius:4px; font-size:0.7em; margin-left:10px; vertical-align:middle; text-decoration:none">Edit</a>
+    <button onclick="deleteProfile()" style="background:none; border:1px solid var(--accent2); color:var(--accent2); padding:4px 10px; border-radius:4px; cursor:pointer; font-size:0.7em; margin-left:4px; vertical-align:middle">Delete</button>
+</h2>
+<div class="subtitle">{{ chart.birth_date }} · {{ chart.birth_time }} · {{ chart.birth_place }} · Ayanamsa: {{ "%.4f"|format(chart.ayanamsa) }}°</div>
+<div style="margin:12px 0 20px">
+    <a href="/basics?profile_id={{ profile_id }}" style="display:inline-block; background:var(--blue); color:white; text-decoration:none; padding:8px 12px; border-radius:6px; font-size:0.9em; font-weight:600">New here? Read Astrology Basics</a>
+    <a href="/dashboard/export?profile_id={{ profile_id }}" style="display:inline-block; margin-left:8px; background:transparent; color:var(--accent); border:1px solid var(--accent); text-decoration:none; padding:8px 12px; border-radius:6px; font-size:0.9em; font-weight:600">Export Dashboard Data</a>
+    <a href="/dashboard/export-dasha?profile_id={{ profile_id }}" style="display:inline-block; margin-left:8px; background:transparent; color:var(--accent2); border:1px solid var(--accent2); text-decoration:none; padding:8px 12px; border-radius:6px; font-size:0.9em; font-weight:600">Export Full Dasha Timeline</a>
+</div>
+
+{% if commercial_offer %}
+<div class="card reading-commerce" id="lifeMapCheckout"
+     data-profile-id="{{ profile_id }}"
+     data-locale="{{ current_locale(request) }}"
+     data-confirmation-required="{{ t('checkout.confirm_required') }}"
+     data-existing-order-id="{% if commercial_order and commercial_order.status == 'pending_payment' %}{{ commercial_order.id }}{% endif %}">
+    <div class="reading-commerce-head">
+        <div>
+            <div class="reading-commerce-eyebrow">✦ {{ t('checkout.eyebrow') }}</div>
+            <h3>{{ commercial_offer.title }}</h3>
+            <p class="reading-commerce-text">{{ t('checkout.intro') }}</p>
+        </div>
+        <div class="reading-commerce-price">
+            <small>{{ t('checkout.price_label') }}</small>
+            <strong>{{ commercial_offer.price_label }}</strong>
+        </div>
+    </div>
+    <div class="reading-commerce-meta">
+        <div>
+            <small>{{ t('checkout.profile_label') }}</small>
+            <strong>{{ chart.name }}</strong>
+        </div>
+        <div>
+            <small>{{ t('checkout.language_label') }}</small>
+            <strong>{{ current_locale(request) }}</strong>
+        </div>
+        <div>
+            <small>{{ t('checkout.status_title') }}</small>
+            {% if commercial_order %}
+            <strong id="commerceOrderStatusText">{{ t('checkout.status_' ~ commercial_order.status) }}</strong>
+            {% else %}
+            <strong id="commerceOrderStatusText">{{ t('checkout.campaign_' ~ commercial_offer.campaign_tier) }}</strong>
+            {% endif %}
+        </div>
+    </div>
+    <div class="reading-commerce-confirmation" id="commerceBirthConfirmation">
+        <div class="reading-commerce-confirmation-title">{{ t('checkout.confirm_title') }}</div>
+        <p>{{ t('checkout.confirm_intro') }}</p>
+        <dl>
+            <div><dt>{{ t('checkout.confirm_date') }}</dt><dd>{{ birth_data_confirmation.date }}</dd></div>
+            <div><dt>{{ t('checkout.confirm_time') }}</dt><dd>{{ birth_data_confirmation.time }}</dd></div>
+            <div><dt>{{ t('checkout.confirm_place') }}</dt><dd>{{ birth_data_confirmation.place }}</dd></div>
+            <div><dt>{{ t('checkout.confirm_timezone') }}</dt><dd>{{ birth_data_confirmation.timezone }}</dd></div>
+            <div><dt>{{ t('checkout.confirm_language') }}</dt><dd>{{ birth_data_confirmation.language }}</dd></div>
+        </dl>
+        <label class="reading-commerce-confirmation-check">
+            <input type="checkbox" id="commerceBirthConfirmed">
+            <span>{{ t('checkout.confirm_checkbox') }}</span>
+        </label>
+    </div>
+
+    <div class="reading-commerce-intake" id="commerceClientIntake">
+        <div class="reading-commerce-confirmation-title">{{ t('checkout.intake_title') }}</div>
+        <p>{{ t('checkout.intake_intro') }}</p>
+        <div class="reading-commerce-intake-grid">
+            <label>
+                {{ t('checkout.intake_main_focus') }}
+                <textarea id="commerceIntakeMainFocus" maxlength="1200" placeholder="{{ t('checkout.intake_main_focus_placeholder') }}"></textarea>
+                <small>{{ t('checkout.intake_main_focus_help') }}</small>
+            </label>
+            <label>
+                {{ t('checkout.intake_career_money') }}
+                <textarea id="commerceIntakeCareerMoney" maxlength="1200" placeholder="{{ t('checkout.intake_optional_placeholder') }}"></textarea>
+            </label>
+            <label>
+                {{ t('checkout.intake_relationships_family') }}
+                <textarea id="commerceIntakeRelationshipsFamily" maxlength="1200" placeholder="{{ t('checkout.intake_optional_placeholder') }}"></textarea>
+            </label>
+            <label>
+                {{ t('checkout.intake_health_energy') }}
+                <textarea id="commerceIntakeHealthEnergy" maxlength="1200" placeholder="{{ t('checkout.intake_optional_placeholder') }}"></textarea>
+            </label>
+            <label>
+                {{ t('checkout.intake_spiritual_creative') }}
+                <textarea id="commerceIntakeSpiritualCreative" maxlength="1200" placeholder="{{ t('checkout.intake_optional_placeholder') }}"></textarea>
+            </label>
+            <label>
+                {{ t('checkout.intake_additional_context') }}
+                <textarea id="commerceIntakeAdditionalContext" maxlength="1200" placeholder="{{ t('checkout.intake_optional_placeholder') }}"></textarea>
+            </label>
+        </div>
+    </div>
+
+    <div class="reading-commerce-actions" id="commerceActions">
+        {% if commercial_order and commercial_order.status == 'pending_payment' and commercial_order.stripe_checkout_url %}
+        <button class="reading-commerce-button" id="commerceBuyButton" onclick="startLifeMapCheckout()">↗ {{ t('checkout.continue_checkout') }}</button>
+        {% elif commercial_order and commercial_order.status == 'paid' %}
+        <button class="reading-commerce-button" id="commerceGenerateButton" onclick="generateLifeMapReading({{ commercial_order.id }})">✦ {{ t('checkout.generate') }}</button>
+        {% elif commercial_order and commercial_order.status == 'complete' and commercial_generated_reading %}
+        <a class="reading-commerce-button" id="commerceOpenReadingButton" href="/reading-orders/{{ commercial_order.id }}/reading">{{ t('checkout.open_reading') }}</a>
+        {% elif commercial_order and commercial_order.status == 'complete' %}
+        <button class="reading-commerce-button secondary" disabled>{{ t('checkout.already_generated') }}</button>
+        {% else %}
+        <button class="reading-commerce-button" id="commerceBuyButton" onclick="startLifeMapCheckout()">↗ {{ t('checkout.buy') }}</button>
+        {% endif %}
+        {% if commercial_order %}
+        <a class="reading-commerce-button secondary" href="/dashboard?order_id={{ commercial_order.id }}">{{ t('checkout.refresh') }}</a>
+        {% endif %}
+    </div>
+
+    <div class="reading-commerce-status" id="commerceStatus">
+        {% if checkout_order_missing %}
+            {{ t('checkout.missing_order') }}
+        {% elif checkout_return_state == 'success' %}
+            {{ t('checkout.success') }}
+        {% elif checkout_return_state == 'cancelled' %}
+            {{ t('checkout.cancelled') }}
+        {% elif commercial_order %}
+            <strong>#{{ commercial_order.id }}</strong>
+            <span class="reading-status-pill reading-status-{{ commercial_order.status }}">{{ t('checkout.status_' ~ commercial_order.status) }}</span>
+            · {{ commercial_order.price_label }}
+            {% if commercial_order.status != 'paid' and commercial_order.status != 'complete' %}
+            · {{ t('checkout.generate_blocked') }}
+            {% endif %}
+        {% else %}
+            {{ t('checkout.campaign_' ~ commercial_offer.campaign_tier) }}
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+<div class="card" style="margin-bottom:20px; border-color:var(--blue)">
+    <h3>Start Here</h3>
+    <p style="margin:0; line-height:1.7">
+        If you are new, do not try to read everything at once. Follow this order so the chart makes sense layer by layer.
+    </p>
+    <div class="guided-flow">
+        <a class="flow-step" href="/dashboard?profile_id={{ profile_id }}"><strong>1. D1 Foundation</strong><small>Start with the birth chart, Ascendant, Moon, and core planetary positions.</small></a>
+        <a class="flow-step" href="/dasha?profile_id={{ profile_id }}"><strong>2. Timing</strong><small>See what is active now through Vimshottari and Jaimini timing.</small></a>
+        <a class="flow-step" href="/analysis?profile_id={{ profile_id }}"><strong>3. Deeper Logic</strong><small>Read yogas, Jaimini, Bhavat Bhavam, and structural links.</small></a>
+        <a class="flow-step" href="/vargas?profile_id={{ profile_id }}"><strong>4. Topic Charts</strong><small>Use D9, D10, and other vargas only after the main chart is clear.</small></a>
+        <a class="flow-step" href="/reading?profile_id={{ profile_id }}"><strong>5. Synthesis</strong><small>Use the reading and AI interpretation after you understand the foundations.</small></a>
+    </div>
+</div>
+
+<div class="grid grid-2">
+    <!-- North Indian Chart -->
+    <div class="card">
+        <h3>D1 — Rashi Chart (North Indian)</h3>
+        <p style="color:var(--muted); font-size:0.9em; margin:-6px 0 12px">
+            Start here first. This is the base chart of the whole reading: your sky map at birth.
+            In plain English, it shows the main structure of your life. The Ascendant and its ruler are usually the first things to judge,
+            because they describe the person carrying the whole chart.
+        </p>
+        <div id="chart-container" style="text-align:center"></div>
+    </div>
+
+    <!-- Planet Table -->
+    <div class="card">
+        <h3>Planetary Positions</h3>
+        <p style="color:var(--muted); font-size:0.9em; margin:-6px 0 12px">
+            This table shows where each planet sits in your birth chart. Think of it like this:
+            <span class="help-term" tabindex="0" data-help="A sign shows the style or tone of a planet. It tells you how the planet behaves.">sign<span class="help-dot">i</span></span> = style,
+            <span class="help-term" tabindex="0" data-help="A house is the life area where the planet acts: career, relationships, money, home, and so on.">house<span class="help-dot">i</span></span> = life area,
+            <span class="help-term" tabindex="0" data-help="A nakshatra is a lunar mansion. It adds a deeper motive or psychological script to the planet.">nakshatra<span class="help-dot">i</span></span> = deeper motive,
+            <span class="help-term" tabindex="0" data-help="A pada is one quarter of a nakshatra. It gives a finer detail inside the nakshatra.">pada<span class="help-dot">i</span></span> = fine detail.
+            These positions matter before timing, because dashas and transits can only activate what is already promised here.
+        </p>
+        <table>
+            <tr><th>Planet</th><th>Sign</th><th>Deg</th><th>Nakshatra</th><th>H</th><th>Lord</th></tr>
+            {% for name, p in chart.planets.items() %}
+            <tr>
+                <td><strong>{{ name }}</strong>{% if p.retrograde %} <span class="retro">℞</span>{% endif %}</td>
+                <td>{{ p.rashi }}</td>
+                <td>{{ p.degree_formatted }}</td>
+                <td>{{ p.nakshatra }} {{ p.pada }}</td>
+                <td>{{ p.house }}</td>
+                <td>{{ p.rashi_lord }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+
+<div class="grid grid-2" style="margin-top:20px">
+    <!-- Current Dasha -->
+    <div class="card">
+        <h3>Current Dasha</h3>
+        <p style="color:var(--muted); font-size:0.9em; margin:-6px 0 12px">
+            <span class="help-term" tabindex="0" data-help="Dasha means a planetary time period. It tells you which planet is currently running the main chapter of life.">Dashas<span class="help-dot">i</span></span> are planetary time periods.
+            <span class="help-term" tabindex="0" data-help="Mahadasha is the big chapter of life, usually lasting years.">Mahadasha<span class="help-dot">i</span></span> is the big chapter of life,
+            <span class="help-term" tabindex="0" data-help="Antardasha is the sub-period inside the Mahadasha. It changes the flavor of the main period.">Antardasha<span class="help-dot">i</span></span> is the sub-chapter,
+            and <span class="help-term" tabindex="0" data-help="Pratyantardasha is the smaller trigger inside the sub-period. It helps explain the current immediate wave.">Pratyantardasha<span class="help-dot">i</span></span> is the smaller trigger inside it. If you want to know what is most active now, this is one of the most important places to look.
+        </p>
+        {% if dasha.current.mahadasha %}
+        <table>
+            <tr><th>Level</th><th>Lord</th><th>Start</th><th>End</th></tr>
+            <tr>
+                <td>Mahadasha</td>
+                <td class="current">{{ dasha.current.mahadasha.lord }}</td>
+                <td>{{ dasha.current.mahadasha.start }}</td>
+                <td>{{ dasha.current.mahadasha.end }}</td>
+            </tr>
+            {% if dasha.current.mahadasha_blurb %}
+            <tr>
+                <td colspan="4" class="dasha-blurb">{{ dasha.current.mahadasha_blurb }}</td>
+            </tr>
+            {% endif %}
+            {% if dasha.current.antardasha %}
+            <tr>
+                <td>Antardasha</td>
+                <td class="current">{{ dasha.current.antardasha.lord }}</td>
+                <td>{{ dasha.current.antardasha.start }}</td>
+                <td>{{ dasha.current.antardasha.end }}</td>
+            </tr>
+            {% if dasha.current.antardasha_blurb %}
+            <tr>
+                <td colspan="4" class="dasha-blurb">{{ dasha.current.antardasha_blurb }}</td>
+            </tr>
+            {% endif %}
+            {% endif %}
+            {% if dasha.current.pratyantardasha %}
+            <tr>
+                <td>Pratyantardasha</td>
+                <td class="current">{{ dasha.current.pratyantardasha.lord }}</td>
+                <td>{{ dasha.current.pratyantardasha.start }}</td>
+                <td>{{ dasha.current.pratyantardasha.end }}</td>
+            </tr>
+            {% if dasha.current.pratyantardasha_blurb %}
+            <tr>
+                <td colspan="4" class="dasha-blurb">{{ dasha.current.pratyantardasha_blurb }}</td>
+            </tr>
+            {% endif %}
+            {% endif %}
+        </table>
+
+        <div style="margin-top:14px; display:flex; flex-wrap:wrap; gap:8px">
+            <button type="button" class="dasha-chip active" data-dasha-panel="current-antardashas">Current Antardashas</button>
+            {% if dasha.current.pratyantardasha %}
+            <button type="button" class="dasha-chip" data-dasha-panel="current-pratyantardashas">Current Pratyantardashas</button>
+            {% endif %}
+            <a href="/dasha?profile_id={{ profile_id }}" class="dasha-link">Open full timing page</a>
+        </div>
+
+        {% if dasha.current.antardashas %}
+        <div id="current-antardashas" class="dasha-panel" style="margin-top:14px">
+            <div class="dasha-panel-title">Antardashas inside {{ dasha.current.mahadasha.lord }} Mahadasha</div>
+            <table>
+                <tr><th>Lord</th><th>Start</th><th>End</th><th>Years</th><th></th></tr>
+                {% for ad in dasha.current.antardashas %}
+                <tr class="{% if ad.is_current %}dasha-now{% endif %}">
+                    <td><strong>{{ ad.lord }}</strong></td>
+                    <td>{{ ad.start }}</td>
+                    <td>{{ ad.end }}</td>
+                    <td>{{ ad.duration_label }} <span style="color:var(--muted)">({{ "%.1f"|format(ad.years) }}y)</span></td>
+                    <td>{% if ad.is_current %}<span class="current">◄ NOW</span>{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+        {% endif %}
+
+        {% if dasha.current.pratyantardashas %}
+        <div id="current-pratyantardashas" class="dasha-panel" style="display:none; margin-top:14px">
+            <div class="dasha-panel-title">Pratyantardashas inside {{ dasha.current.antardasha.lord }} Antardasha</div>
+            <table>
+                <tr><th>Lord</th><th>Start</th><th>End</th><th>Years</th><th></th></tr>
+                {% for pd in dasha.current.pratyantardashas %}
+                <tr class="{% if pd.is_current %}dasha-now{% endif %}">
+                    <td><strong>{{ pd.lord }}</strong></td>
+                    <td>{{ pd.start }}</td>
+                    <td>{{ pd.end }}</td>
+                    <td>{{ pd.duration_label }} <span style="color:var(--muted)">({{ "%.2f"|format(pd.years) }}y)</span></td>
+                    <td>{% if pd.is_current %}<span class="current">◄ NOW</span>{% endif %}</td>
+                </tr>
+                {% endfor %}
+            </table>
+        </div>
+        {% endif %}
+        {% endif %}
+
+        <h3 style="margin-top:16px">Mahadasha Timeline</h3>
+        <p style="color:var(--muted); font-size:0.9em; margin:-6px 0 12px">
+            Click any Mahadasha row to open the Antardashas inside it. This should feel like a timeline you can actually inspect, not a dead list.
+        </p>
+        <div class="dasha-mini-timeline">
+            {% for md in dasha.mahadashas %}
+            <button type="button" class="dasha-mini-segment is-{{ md.state }}" data-jump-target="dashboard-md-{{ md.index }}">
+                {% if md.is_current %}
+                <span class="dasha-now-marker">You are here</span>
+                {% endif %}
+                <strong>{{ md.lord }}</strong>
+                <small>{{ md.start[:4] }} - {{ md.end[:4] }}</small>
+            </button>
+            {% endfor %}
+        </div>
+        <table>
+            <tr><th>Lord</th><th>Start</th><th>End</th><th>Years</th><th></th></tr>
+            {% for md in dasha.mahadashas %}
+            <tr class="dashboard-md-row dasha-row-{{ md.state }}{% if md.is_current %} dasha-now{% endif %}" data-target="dashboard-md-{{ md.index }}" style="cursor:pointer">
+                <td><strong>{{ md.lord }}</strong></td>
+                <td>{{ md.start }}</td>
+                <td>{{ md.end }}</td>
+                <td>{{ md.duration_label }} <span style="color:var(--muted)">({{ md.years }}y)</span></td>
+                <td>{% if md.is_current %}<span class="current">◄ NOW</span>{% endif %} <span style="color:var(--muted)">▾</span></td>
+            </tr>
+            <tr id="dashboard-md-{{ md.index }}" class="dashboard-md-detail" {% if not md.is_current %}style="display:none"{% endif %}>
+                <td colspan="5" style="padding:0">
+                    <div style="padding:14px 16px; background:rgba(255,255,255,0.03)">
+                        <div class="dasha-panel-title">Antardashas inside {{ md.lord }} Mahadasha</div>
+                        <table style="margin:0">
+                            <tr><th>Lord</th><th>Start</th><th>End</th><th>Years</th><th></th></tr>
+                            {% for ad in md.antardashas %}
+                            <tr class="dashboard-ad-row dasha-row-{{ ad.state }}{% if ad.is_current %} dasha-now{% endif %}" data-target="dashboard-ad-{{ md.index }}-{{ ad.index }}" style="cursor:pointer">
+                                <td><strong>{{ ad.lord }}</strong></td>
+                                <td>{{ ad.start }}</td>
+                                <td>{{ ad.end }}</td>
+                                <td>{{ ad.duration_label }} <span style="color:var(--muted)">({{ "%.1f"|format(ad.years) }}y)</span></td>
+                                <td>{% if ad.is_current %}<span class="current">◄ NOW</span>{% endif %} <span style="color:var(--muted)">▾</span></td>
+                            </tr>
+                            <tr id="dashboard-ad-{{ md.index }}-{{ ad.index }}" class="dashboard-ad-detail" {% if not ad.is_current %}style="display:none"{% endif %}>
+                                <td colspan="5" style="padding:0">
+                                    <div style="padding:12px 16px 16px 28px; background:rgba(255,255,255,0.02); border-left:2px solid rgba(74,158,255,0.25)">
+                                        <div class="dasha-panel-title">Pratyantardashas inside {{ ad.lord }} Antardasha</div>
+                                        <div class="dasha-blurb">{{ ad.lord }} narrows the main {{ md.lord }} chapter into a more specific sub-period. Open this layer when you want the shorter-term tone inside that bigger phase.</div>
+                                        <table style="margin:0">
+                                            <tr><th>Lord</th><th>Start</th><th>End</th><th>Years</th><th></th></tr>
+                                            {% for pd in ad.pratyantardashas %}
+                                            <tr class="dasha-row-{{ pd.state }}{% if pd.is_current %} dasha-now{% endif %}">
+                                                <td><strong>{{ pd.lord }}</strong></td>
+                                                <td>{{ pd.start }}</td>
+                                                <td>{{ pd.end }}</td>
+                                                <td>{{ pd.duration_label }} <span style="color:var(--muted)">({{ "%.2f"|format(pd.years) }}y)</span></td>
+                                                <td>{% if pd.is_current %}<span class="current">◄ NOW</span>{% endif %}</td>
+                                            </tr>
+                                            {% endfor %}
+                                        </table>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </table>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <!-- Current Transits -->
+    <div class="card">
+        <h3>Current Transits (Gochar)</h3>
+        <p style="color:var(--muted); font-size:0.9em; margin:-6px 0 12px">
+            <span class="help-term" tabindex="0" data-help="Transit, also called Gochar, means where planets are moving in the sky right now.">Transits (Gochar)<span class="help-dot">i</span></span> show where planets are moving now. They are important, but they come after the birth chart and the dasha.
+            In simple terms: the natal chart shows the promise, the dasha shows the active period, and transits show what is triggering it now.
+        </p>
+        <table>
+            <tr><th>Planet</th><th>Sign</th><th>Deg</th><th>House</th><th>From Natal</th></tr>
+            {% for name, t in transits.items() %}
+            <tr>
+                <td><strong>{{ name }}</strong></td>
+                <td>{{ t.rashi }}</td>
+                <td>{{ t.degree_formatted }}</td>
+                <td>H{{ t.house }}</td>
+                <td>{{ "%+.1f"|format(t.orb) }}°</td>
+            </tr>
+            {% endfor %}
+        </table>
+
+        <div style="margin-top:16px">
+            <h4 style="margin-bottom:10px; color:var(--accent)">Transit Reading</h4>
+            <p style="color:var(--muted); font-size:0.9em; margin:0 0 12px; line-height:1.7">
+                Here we combine the transit with your natal chart. In plain language: natal placement shows the built-in promise, and the transit shows where that same planet is stirring things now.
+            </p>
+            {% for item in transit_reading %}
+            <div style="margin-bottom:12px; padding:12px; background:rgba(74,158,255,0.06); border-radius:8px; border-left:3px solid var(--blue)">
+                <div><strong>{{ item.planet }}</strong>: natal {{ item.natal_sign }} H{{ item.natal_house }} -> transit {{ item.transit_sign }} H{{ item.transit_house }}</div>
+                <div style="color:var(--muted); font-size:0.92em; margin-top:6px; line-height:1.6">{{ item.summary }}</div>
+                <div style="font-size:0.9em; margin-top:6px; line-height:1.6">{{ item.practical }}</div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- D9 Quick View -->
+<div class="card" style="margin-top:20px">
+    <h3>D9 Navamsha (Quick View)</h3>
+    <p style="color:var(--muted); font-size:0.9em; margin:-6px 0 12px">
+        <span class="help-term" tabindex="0" data-help="D9, also called Navamsha, is the most important divisional chart for relationship maturity, dharma, and deeper planetary support.">D9 Navamsha<span class="help-dot">i</span></span> is a divisional chart used as a confirmation layer. Many astrologers use it for marriage, inner maturity, and the deeper strength of planets.
+        It should support the birth chart, not replace it.
+    </p>
+    <table style="max-width:600px">
+        <tr><th>Planet</th><th>D9 Sign</th></tr>
+        {% for planet, sign in vargas.D9.signs.items() %}
+        <tr><td>{{ planet }}</td><td>{{ sign }}</td></tr>
+        {% endfor %}
+    </table>
+</div>
+
+<!-- KP Bhava Chalit -->
+<div class="card" style="margin-top:20px">
+    <h3>KP Bhava Chalit — Nakshatra Nadi System</h3>
+    <p style="color:var(--muted); font-size:0.85em; margin:-8px 0 12px">House placement based on sub-lord of nakshatra pada — the system Babajeet uses for real Dasha results.</p>
+    <p style="color:var(--muted); font-size:0.9em; margin:-4px 0 12px">
+        Read this after the D1 chart, not before it. The D1 chart shows the natal setup; this <span class="help-term" tabindex="0" data-help="BCC means Bhava Chalit Chart. In this app it is the KP/Nakshatra Nadi house-manifestation layer, especially important in dasha results.">BCC / KP layer<span class="help-dot">i</span></span> shows where results tend to land in real life,
+        especially during dashas. So a planet keeps its natal nature, but its lived manifestation may shift houses here.
+    </p>
+    <div id="kp-chart-container" style="text-align:center"></div>
+
+    <h4 style="margin-top:20px">Planet Placements — Regular vs KP</h4>
+    <table style="max-width:600px">
+        <tr><th>Planet</th><th>Nakshatra</th><th>Sub-Lord</th><th>Regular H</th><th>KP House</th></tr>
+        {% for name, p in chart.planets.items() %}
+        <tr>
+            <td><strong>{{ name }}</strong></td>
+            <td>{{ p.nakshatra }} {{ p.pada }}</td>
+            <td class="kp-sl-{{ name }}">{{ kp.planets[name].sub_lord }}</td>
+            <td>{{ p.house }}</td>
+            <td class="current">H{{ kp.planets[name].kp_house }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+
+    <h4 style="margin-top:16px">Sub-Lord House Rulerships</h4>
+    <table style="max-width:400px">
+        <tr><th>Sub-Lord</th><th>KP Houses Ruled</th></tr>
+        {% for lord, houses in kp.house_rulerships.items() %}
+        {% if houses %}
+        <tr><td><strong>{{ lord }}</strong></td><td>H{{ houses | join(', H') }}</td></tr>
+        {% endif %}
+        {% endfor %}
+    </table>
+</div>
+
+<div class="grid grid-2" style="margin-top:20px">
+    <!-- House Rulerships -->
+    <div class="card">
+        <h3>House Rulerships</h3>
+        <p style="color:var(--muted); font-size:0.9em; margin:-6px 0 12px">
+            This shows which planet governs which life area. Astrologers often judge a house through its ruler first,
+            because the ruler tells you how that part of life behaves and where its results are carried.
+        </p>
+        <table>
+            <tr><th>House</th><th>Lord</th><th>Placed In</th></tr>
+            {% for planet, houses in house_rulerships.items() %}
+            <tr>
+                <td>H{{ houses | join(', H') }}</td>
+                <td><strong>{{ planet }}</strong></td>
+                <td>H{{ chart.planets[planet].house }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <!-- Yogas Detected -->
+    <div class="card">
+        <h3>Yogas Detected</h3>
+        <p style="color:var(--muted); font-size:0.9em; margin:-6px 0 12px">
+            Yogas are special planetary combinations. They matter, but they do not come before the basics of the chart.
+            A yoga is strongest when the involved planets are actually strong and active in timing.
+        </p>
+        {% if yogas %}
+        <table>
+            {% for y in yogas %}
+            <tr>
+                <td><strong>{{ y.name }}</strong></td>
+                <td>{{ y.planets | join(' + ') }}</td>
+                <td>
+                    {% if y.strength == 'strong' %}<span class="current">Strong</span>{% else %}Moderate{% endif %}
+                </td>
+            </tr>
+            <tr>
+                <td colspan="3" style="color:var(--muted); font-size:0.85em; padding-top:0">{{ y.description }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <p style="color:var(--muted)">No major yogas detected</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Conjunctions -->
+<div class="card" style="margin-top:20px">
+    <h3>Conjunctions</h3>
+    <p style="color:var(--muted); font-size:0.9em; margin:-6px 0 12px">
+        Conjunction means two planets are sitting together in the same sign/house area. This blends their energies,
+        which can be powerful, complicated, or both depending on the planets involved.
+    </p>
+    {% if conjunctions %}
+    <table style="max-width:500px">
+        <tr><th>Planets</th><th>House</th><th>Sign</th><th>Orb</th></tr>
+        {% for c in conjunctions %}
+        <tr>
+            <td><strong>{{ c.planets[0] }} + {{ c.planets[1] }}</strong></td>
+            <td>H{{ c.house }}</td>
+            <td>{{ c.sign }}</td>
+            <td>{{ c.orb }}° {% if c.tight %}<span class="current">TIGHT</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p style="color:var(--muted)">No tight conjunctions found</p>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function deleteProfile() {
+    if (!confirm('Delete {{ chart.name }}? This cannot be undone.')) return;
+    fetch('/profiles/{{ profile_id }}', {method: 'DELETE'})
+        .then(d => { window.location.href = '/dashboard'; })
+        .catch(e => alert('Error: ' + e));
+}
+
+function collectLifeMapIntake() {
+    const value = (id) => {
+        const field = document.getElementById(id);
+        return field ? field.value.trim() : '';
+    };
+    return {
+        main_focus: value('commerceIntakeMainFocus'),
+        career_money: value('commerceIntakeCareerMoney'),
+        relationships_family: value('commerceIntakeRelationshipsFamily'),
+        health_energy: value('commerceIntakeHealthEnergy'),
+        spiritual_creative: value('commerceIntakeSpiritualCreative'),
+        additional_context: value('commerceIntakeAdditionalContext'),
+    };
+}
+
+async function startLifeMapCheckout() {
+    const panel = document.getElementById('lifeMapCheckout');
+    const button = document.getElementById('commerceBuyButton');
+    const status = document.getElementById('commerceStatus');
+    if (!panel || !button || !status) return;
+    const confirmation = document.getElementById('commerceBirthConfirmed');
+    if (!confirmation || !confirmation.checked) {
+        status.textContent = panel.dataset.confirmationRequired || '{{ t('checkout.confirm_required') }}';
+        if (confirmation) confirmation.focus();
+        return;
+    }
+    const idleText = button.textContent;
+
+    const setBusy = (busy) => {
+        button.disabled = busy;
+        button.textContent = busy ? '{{ t('checkout.opening_checkout') }}' : idleText;
+    };
+
+    try {
+        setBusy(true);
+        status.textContent = '{{ t('checkout.opening_checkout') }}';
+        let orderId = panel.dataset.existingOrderId;
+        if (!orderId) {
+            const orderResp = await fetch('/reading-orders', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({
+                    profile_id: Number(panel.dataset.profileId),
+                    product_code: 'life_map',
+                    locale: panel.dataset.locale || 'en',
+                    birth_data_confirmed: true,
+                    client_intake: collectLifeMapIntake(),
+                }),
+            });
+            const orderData = await orderResp.json();
+            if (!orderResp.ok) throw new Error(orderData.error || '{{ t('checkout.checkout_error') }}');
+            orderId = orderData.order.id;
+            panel.dataset.existingOrderId = orderId;
+        }
+
+        const checkoutResp = await fetch(`/reading-orders/${orderId}/checkout`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({birth_data_confirmed: true}),
+        });
+        const checkoutData = await checkoutResp.json();
+        if (!checkoutResp.ok) throw new Error(checkoutData.error || '{{ t('checkout.checkout_error') }}');
+        if (!checkoutData.checkout_url) throw new Error('{{ t('checkout.checkout_error') }}');
+        window.location.href = checkoutData.checkout_url;
+    } catch (error) {
+        setBusy(false);
+        status.textContent = `${'{{ t('checkout.checkout_error') }}'} ${error.message || ''}`.trim();
+    }
+}
+
+async function generateLifeMapReading(orderId) {
+    const button = document.getElementById('commerceGenerateButton');
+    const status = document.getElementById('commerceStatus');
+    if (!button || !status) return;
+    const createStoredReadingLink = () => {
+        const link = document.createElement('a');
+        link.className = 'reading-commerce-button';
+        link.id = 'commerceOpenReadingButton';
+        link.href = `/reading-orders/${orderId}/reading`;
+        link.textContent = {{ t('checkout.open_reading') | tojson }};
+        return link;
+    };
+    try {
+        button.disabled = true;
+        button.textContent = '{{ t('checkout.generating') }}';
+        status.textContent = '{{ t('checkout.generating') }}';
+        const resp = await fetch(`/reading-orders/${orderId}/generate`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({}),
+        });
+        const data = await resp.json();
+        if (!resp.ok) {
+            if (data.code === 'payment_required') throw new Error('{{ t('checkout.generate_blocked') }}');
+            throw new Error(data.error || '{{ t('checkout.generate_error') }}');
+        }
+        status.textContent = data.already_generated ? '{{ t('checkout.already_generated') }}' : '{{ t('checkout.generated') }}';
+        button.replaceWith(createStoredReadingLink());
+    } catch (error) {
+        button.disabled = false;
+        button.textContent = '{{ t('checkout.generate') }}';
+        status.textContent = `${'{{ t('checkout.generate_error') }}'} ${error.message || ''}`.trim();
+    }
+}
+</script>
+<script>
+document.querySelectorAll('.dashboard-md-row').forEach((row) => {
+    row.addEventListener('click', () => {
+        const detail = document.getElementById(row.dataset.target);
+        if (!detail) return;
+        const isHidden = detail.style.display === 'none';
+        detail.style.display = isHidden ? 'table-row' : 'none';
+    });
+});
+
+document.querySelectorAll('.dashboard-ad-row').forEach((row) => {
+    row.addEventListener('click', (event) => {
+        event.stopPropagation();
+        const detail = document.getElementById(row.dataset.target);
+        if (!detail) return;
+        const isHidden = detail.style.display === 'none';
+        detail.style.display = isHidden ? 'table-row' : 'none';
+    });
+});
+
+document.querySelectorAll('[data-jump-target]').forEach((button) => {
+    button.addEventListener('click', () => {
+        const target = document.getElementById(button.dataset.jumpTarget);
+        if (!target) return;
+        target.style.display = 'table-row';
+        target.scrollIntoView({behavior: 'smooth', block: 'center'});
+    });
+});
+
+const dashaChips = Array.from(document.querySelectorAll('[data-dasha-panel]'));
+const dashaPanels = Array.from(document.querySelectorAll('.dasha-panel'));
+dashaChips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+        const target = chip.dataset.dashaPanel;
+        dashaChips.forEach((el) => el.classList.toggle('active', el === chip));
+        dashaPanels.forEach((panel) => {
+            panel.style.display = panel.id === target ? 'block' : 'none';
+        });
+    });
+});
+</script>
+<script>
+// North Indian Chart — Professional Design
+(function() {
+    const W = 440, H = 440, PAD = 24, C = W/2;
+    const asc = {{ asc_json | safe }};
+    const planets = {{ planets_json | safe }};
+
+
+    const signFull = ['Aries','Taurus','Gemini','Cancer','Leo','Virgo','Libra','Scorpio','Sagittarius','Capricorn','Aquarius','Pisces'];
+    const signShort = ['Ar','Ta','Ge','Cn','Le','Vi','Li','Sc','Sg','Cp','Aq','Pi'];
+
+    // Element colors
+    const elemColor = ['#ef4444','#22c55e','#3b82f6','#a855f7']; // fire, earth, air, water
+    const elemIdx = [0,1,2,3,0,1,2,3,0,1,2,3]; // Aries=fire, Taurus=earth, etc.
+
+    // Planet display
+    const pAbbr = {Sun:'Su',Moon:'Mo',Mars:'Ma',Mercury:'Me',Jupiter:'Ju',Venus:'Ve',Saturn:'Sa',Rahu:'Ra',Ketu:'Ke'};
+    const pColors = {Sun:'#f59e0b',Moon:'#e2e8f0',Mars:'#ef4444',Mercury:'#22c55e',Jupiter:'#f59e0b',Venus:'#ec4899',Saturn:'#6366f1',Rahu:'#8b5cf6',Ketu:'#8b5cf6'};
+
+    const ascIdx = asc.rashi_index;
+    function getSign(h) { return (ascIdx + h - 1) % 12; }
+
+    let s = '';
+    // SVG with defs for gradients
+    s += `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="max-width:100%;border-radius:12px" xmlns="http://www.w3.org/2000/svg">`;
+    s += `<defs>
+        <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#1e1b4b"/>
+            <stop offset="100%" stop-color="#0f172a"/>
+        </linearGradient>
+        <filter id="glow"><feGaussianBlur stdDeviation="2" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>`;
+
+    // Background
+    s += `<rect width="${W}" height="${H}" fill="url(#bg)" rx="12"/>`;
+
+    // Outer frame — thick gold border
+    s += `<rect x="${PAD}" y="${PAD}" width="${W-PAD*2}" height="${H-PAD*2}" fill="none" stroke="#d4a017" stroke-width="2.5" rx="4"/>`;
+
+    // FRAME: X (2 diagonals corner to corner) + Diamond (4 midpoint connections)
+    const T = PAD, B = H-PAD, L = PAD, R = W-PAD;
+    const LCOL = '#334155', LW = 1.2;
+    // X — diagonals
+    s += `<line x1="${L}" y1="${T}" x2="${R}" y2="${B}" stroke="${LCOL}" stroke-width="${LW}"/>`;
+    s += `<line x1="${R}" y1="${T}" x2="${L}" y2="${B}" stroke="${LCOL}" stroke-width="${LW}"/>`;
+    // Diamond — midpoint connections
+    s += `<line x1="${C}" y1="${T}" x2="${R}" y2="${C}" stroke="${LCOL}" stroke-width="${LW}"/>`;
+    s += `<line x1="${R}" y1="${C}" x2="${C}" y2="${B}" stroke="${LCOL}" stroke-width="${LW}"/>`;
+    s += `<line x1="${C}" y1="${B}" x2="${L}" y2="${C}" stroke="${LCOL}" stroke-width="${LW}"/>`;
+    s += `<line x1="${L}" y1="${C}" x2="${C}" y2="${T}" stroke="${LCOL}" stroke-width="${LW}"/>`;
+
+    // House centers — standard North Indian positions
+    // Geometry creates the frame, houses are positioned conventionally
+    const hc = {
+        1:  {x: 220, y: 75},    // top center (Ascendant)
+        2:  {x: 135, y: 75},    // upper-left
+        3:  {x: 75,  y: 135},   // left-upper
+        4:  {x: 75,  y: 220},   // left center
+        5:  {x: 75,  y: 305},   // left-lower
+        6:  {x: 135, y: 365},   // lower-left
+        7:  {x: 220, y: 365},   // bottom center
+        8:  {x: 305, y: 365},   // lower-right
+        9:  {x: 365, y: 305},   // right-lower
+        10: {x: 365, y: 220},   // right center
+        11: {x: 365, y: 135},   // right-upper
+        12: {x: 305, y: 75},    // upper-right
+    };
+
+    // Draw each house
+    for (let h = 1; h <= 12; h++) {
+        const p = hc[h];
+        const si = getSign(h);
+        const ec = elemColor[elemIdx[si]];
+
+        // Ascendant house highlight
+        if (h === 1) {
+            s += `<text x="${p.x}" y="${p.y+44}" fill="#d4a017" font-size="7" text-anchor="middle" font-weight="600" letter-spacing="1" opacity="0.7">ASC</text>`;
+        }
+
+        // Sign label — colored by element, top area
+        s += `<text x="${p.x-24}" y="${p.y-18}" fill="${ec}" font-size="11" font-weight="700" opacity="0.9">${signShort[si]}</text>`;
+
+        // House number — subtle, bottom
+        s += `<text x="${p.x+24}" y="${p.y+32}" fill="#475569" font-size="8" text-anchor="end">${h}</text>`;
+
+        // Planets
+        let here = [];
+        for (const [nm, pl] of Object.entries(planets)) {
+            if (pl.house === h) {
+                const ab = pAbbr[nm] || nm.slice(0,2);
+                const col = pColors[nm] || '#e2e8f0';
+                const ret = pl.retrograde;
+                here.push({ab, col, ret, deg: pl.degree_formatted});
+            }
+        }
+
+        if (here.length > 0) {
+            const fs = here.length > 3 ? 9 : here.length > 2 ? 11 : 13;
+            here.forEach((pl, i) => {
+                const yOff = (i - (here.length-1)/2) * (fs + 5);
+                const label = pl.ret ? pl.ab + '℞' : pl.ab;
+                const col = pl.ret ? '#f87171' : pl.col;
+                // Planet name
+                s += `<text x="${p.x}" y="${p.y + yOff}" fill="${col}" font-size="${fs}" text-anchor="middle" font-weight="800" filter="${pl.ret ? '' : 'url(#glow)'}">${label}</text>`;
+            });
+        }
+    }
+
+    // Title bar
+    s += `<text x="${C}" y="${H-6}" fill="#64748b" font-size="7" text-anchor="middle" letter-spacing="1">NORTH INDIAN · SIDEREAL</text>`;
+
+    s += '</svg>';
+    document.getElementById('chart-container').innerHTML = s;
+})();
+</script>
+<script>
+// KP Bhava Chalit Chart
+(function() {
+    const kpData = {{ kp | tojson | safe }};
+    const W = 440, H = 440, PAD = 24, C = W/2;
+    const asc = {{ asc_json | safe }};
+
+    const signShort = ['Ar','Ta','Ge','Cn','Le','Vi','Li','Sc','Sg','Cp','Aq','Pi'];
+    const elemColor = ['#ef4444','#22c55e','#3b82f6','#a855f7'];
+    const elemIdx = [0,1,2,3,0,1,2,3,0,1,2,3];
+    const pAbbr = {Sun:'Su',Moon:'Mo',Mars:'Ma',Mercury:'Me',Jupiter:'Ju',Venus:'Ve',Saturn:'Sa',Rahu:'Ra',Ketu:'Ke'};
+    const pColors = {Sun:'#f59e0b',Moon:'#e2e8f0',Mars:'#ef4444',Mercury:'#22c55e',Jupiter:'#f59e0b',Venus:'#ec4899',Saturn:'#6366f1',Rahu:'#8b5cf6',Ketu:'#8b5cf6'};
+
+    const ascIdx = asc.rashi_index;
+    function getSign(h) { return (ascIdx + h - 1) % 12; }
+
+    const hc = {
+        1:  {x: 220, y: 75}, 2:  {x: 135, y: 75}, 3:  {x: 75,  y: 135},
+        4:  {x: 75,  y: 220}, 5:  {x: 75,  y: 305}, 6:  {x: 135, y: 365},
+        7:  {x: 220, y: 365}, 8:  {x: 305, y: 365}, 9:  {x: 365, y: 305},
+        10: {x: 365, y: 220}, 11: {x: 365, y: 135}, 12: {x: 305, y: 75},
+    };
+
+    let s = `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" style="max-width:100%;border-radius:12px" xmlns="http://www.w3.org/2000/svg">`;
+    s += `<defs>
+        <linearGradient id="kp-bg" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0f172a"/>
+            <stop offset="100%" stop-color="#1e1b4b"/>
+        </linearGradient>
+        <filter id="kp-glow"><feGaussianBlur stdDeviation="2" result="g"/><feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>`;
+    s += `<rect width="${W}" height="${H}" fill="url(#kp-bg)" rx="12"/>`;
+    s += `<rect x="${PAD}" y="${PAD}" width="${W-PAD*2}" height="${H-PAD*2}" fill="none" stroke="#8b5cf6" stroke-width="2.5" rx="4"/>`;
+
+    const T = PAD, B = H-PAD, L = PAD, R = W-PAD;
+    const LCOL = '#4c1d95', LW = 1.2;
+    s += `<line x1="${L}" y1="${T}" x2="${R}" y2="${B}" stroke="${LCOL}" stroke-width="${LW}"/>`;
+    s += `<line x1="${R}" y1="${T}" x2="${L}" y2="${B}" stroke="${LCOL}" stroke-width="${LW}"/>`;
+    s += `<line x1="${C}" y1="${T}" x2="${R}" y2="${C}" stroke="${LCOL}" stroke-width="${LW}"/>`;
+    s += `<line x1="${R}" y1="${C}" x2="${C}" y2="${B}" stroke="${LCOL}" stroke-width="${LW}"/>`;
+    s += `<line x1="${C}" y1="${B}" x2="${L}" y2="${C}" stroke="${LCOL}" stroke-width="${LW}"/>`;
+    s += `<line x1="${L}" y1="${C}" x2="${C}" y2="${T}" stroke="${LCOL}" stroke-width="${LW}"/>`;
+
+    // Draw each house with KP planets
+    for (let h = 1; h <= 12; h++) {
+        const p = hc[h];
+        const si = getSign(h);
+        const ec = elemColor[elemIdx[si]];
+
+        // KP house label
+        s += `<text x="${p.x-24}" y="${p.y-18}" fill="${ec}" font-size="11" font-weight="700" opacity="0.9">${signShort[si]}</text>`;
+        s += `<text x="${p.x+24}" y="${p.y+32}" fill="#7c3aed" font-size="9" text-anchor="end" font-weight="700">H${h}</text>`;
+
+        // KP planets in this house
+        let here = [];
+        for (const [nm, kpp] of Object.entries(kpData.planets)) {
+            if (kpp.kp_house === h) {
+                const ab = pAbbr[nm] || nm.slice(0,2);
+                const col = pColors[nm] || '#e2e8f0';
+                const retro = {{ planets_json | safe }}[nm] && {{ planets_json | safe }}[nm].retrograde;
+                here.push({ab, col, retro, sl: kpp.sub_lord});
+            }
+        }
+
+        if (here.length > 0) {
+            const fs = here.length > 3 ? 9 : here.length > 2 ? 11 : 13;
+            here.forEach((pl, i) => {
+                const yOff = (i - (here.length-1)/2) * (fs + 5);
+                const label = pl.retro ? pl.ab + '℞' : pl.ab;
+                const col = pl.retro ? '#f87171' : pl.col;
+                s += `<text x="${p.x}" y="${p.y + yOff - 4}" fill="${col}" font-size="${fs}" text-anchor="middle" font-weight="800" filter="url(#kp-glow)">${label}</text>`;
+                s += `<text x="${p.x}" y="${p.y + yOff + (fs - 2)}" fill="#a78bfa" font-size="7" text-anchor="middle">${pl.sl}</text>`;
+            });
+        }
+    }
+
+    s += `<text x="${C}" y="${H-6}" fill="#7c3aed" font-size="7" text-anchor="middle" letter-spacing="1">KP BHAVA CHALIT · NAKSHATRA NADI</text>`;
+    s += '</svg>';
+    document.getElementById('kp-chart-container').innerHTML = s;
+})();
+</script>
+{% endblock %}

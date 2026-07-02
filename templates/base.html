@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="{{ html_lang(request) }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Vedic Astro{% endblock %}</title>
+    <style>
+        :root {
+            --bg: #0f0f1a;
+            --card: #1a1a2e;
+            --border: #2d2d4a;
+            --text: #e0e0e0;
+            --muted: #888;
+            --accent: #f0a500;
+            --accent2: #e94560;
+            --green: #4ecca3;
+            --blue: #4a9eff;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+        nav {
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 20px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+        nav .brand {
+            font-size: 1.3em;
+            font-weight: bold;
+            color: var(--accent);
+            text-decoration: none;
+        }
+        nav a {
+            color: var(--muted);
+            text-decoration: none;
+            font-size: 0.9em;
+            transition: color 0.2s;
+        }
+        nav a:hover, nav a.active { color: var(--accent); }
+        nav select {
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 6px 10px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .grid {
+            display: grid;
+            gap: 20px;
+        }
+        .grid-2 { grid-template-columns: 1fr 1fr; }
+        .grid-3 { grid-template-columns: 1fr 1fr 1fr; }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 16px;
+        }
+        .card h3 {
+            color: var(--accent);
+            margin-bottom: 12px;
+            font-size: 1em;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85em;
+        }
+        th {
+            text-align: left;
+            color: var(--muted);
+            padding: 6px 8px;
+            border-bottom: 1px solid var(--border);
+            font-weight: 500;
+        }
+        td {
+            padding: 6px 8px;
+            border-bottom: 1px solid rgba(45,45,74,0.5);
+        }
+        tr:hover td { background: rgba(240,165,0,0.05); }
+        .retro { color: var(--accent2); }
+        .current { color: var(--green); font-weight: bold; }
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.75em;
+            font-weight: 600;
+        }
+        .badge-fire { background: #e94560; color: white; }
+        .badge-earth { background: #4ecca3; color: #111; }
+        .badge-air { background: #4a9eff; color: white; }
+        .badge-water { background: #6c5ce7; color: white; }
+        .section-title {
+            font-size: 1.2em;
+            color: var(--accent);
+            margin: 20px 0 10px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--border);
+        }
+        .subtitle {
+            color: var(--muted);
+            font-size: 0.85em;
+            margin-bottom: 16px;
+        }
+        .tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 16px;
+        }
+        .tab {
+            padding: 8px 16px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: all 0.2s;
+        }
+        .tab:hover, .tab.active {
+            background: var(--accent);
+            color: #111;
+            border-color: var(--accent);
+        }
+        .help-term {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            border-bottom: 1px dotted rgba(74,158,255,0.7);
+            cursor: help;
+        }
+        .help-dot {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: rgba(74,158,255,0.16);
+            color: var(--blue);
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 1;
+        }
+        .help-term::after {
+            content: attr(data-help);
+            position: absolute;
+            left: 0;
+            bottom: calc(100% + 8px);
+            width: min(280px, 70vw);
+            background: #0f1222;
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font-size: 0.82rem;
+            line-height: 1.55;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+            opacity: 0;
+            transform: translateY(4px);
+            pointer-events: none;
+            transition: opacity 0.15s ease, transform 0.15s ease;
+            z-index: 20;
+            white-space: normal;
+        }
+        .help-term:hover::after,
+        .help-term:focus-visible::after {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .guided-flow {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+            margin-top: 14px;
+        }
+        .flow-step {
+            display: block;
+            text-decoration: none;
+            color: var(--text);
+            background: rgba(255,255,255,0.02);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 12px;
+        }
+        .flow-step strong {
+            display: block;
+            color: var(--accent);
+            margin-bottom: 4px;
+            font-size: 0.95em;
+        }
+        .flow-step small {
+            color: var(--muted);
+            line-height: 1.55;
+            display: block;
+        }
+        .ai-dock {
+            position: fixed;
+            right: 18px;
+            bottom: 18px;
+            width: min(360px, calc(100vw - 24px));
+            z-index: 40;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+        }
+        .ai-dock h4 {
+            color: var(--accent);
+            font-size: 0.95em;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+        .ai-dock textarea {
+            width: 100%;
+            min-height: 78px;
+            resize: vertical;
+            background: var(--bg);
+            color: var(--text);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 10px 12px;
+            font: inherit;
+        }
+        .ai-dock-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            align-items: center;
+        }
+        .ai-dock button, .ai-dock a {
+            border-radius: 999px;
+            padding: 8px 12px;
+            font-size: 0.84em;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .ai-dock-primary {
+            border: none;
+            background: var(--blue);
+            color: white;
+            font-weight: 600;
+        }
+        .ai-dock-secondary {
+            border: 1px solid var(--border);
+            color: var(--muted);
+            background: transparent;
+        }
+        .ai-dock-status {
+            color: var(--muted);
+            font-size: 0.8em;
+            margin-top: 8px;
+        }
+        .ai-dock-result {
+            margin-top: 10px;
+            max-height: 220px;
+            overflow: auto;
+            white-space: pre-wrap;
+            line-height: 1.65;
+            font-size: 0.9em;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255,255,255,0.06);
+        }
+        @media (max-width: 768px) {
+            .grid-2, .grid-3 { grid-template-columns: 1fr; }
+            .ai-dock {
+                right: 12px;
+                left: 12px;
+                width: auto;
+                bottom: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <a href="/dashboard?profile_id={{ profile_id }}" class="brand">☿ Vedic Astro</a>
+        <a href="/dashboard?profile_id={{ profile_id }}" class="{% if page == 'dashboard' %}active{% endif %}">{{ t('nav.dashboard') }}</a>
+        <a href="/vargas?profile_id={{ profile_id }}" class="{% if page == 'vargas' %}active{% endif %}">{{ t('nav.divisionals') }}</a>
+        <a href="/analysis?profile_id={{ profile_id }}" class="{% if page == 'analysis' %}active{% endif %}">{{ t('nav.analysis') }}</a>
+        <a href="/reading?profile_id={{ profile_id }}" class="{% if page == 'reading' %}active{% endif %}">{{ t('nav.reading') }}</a>
+        <a href="/ai-settings" class="{% if page == 'ai_reading' %}active{% endif %}">{{ t('nav.ai_interpretations') }}</a>
+        <a href="/basics?profile_id={{ profile_id }}" class="{% if page == 'basics' %}active{% endif %}">{{ t('nav.basics') }}</a>
+        <a href="/dasha?profile_id={{ profile_id }}" class="{% if page == 'dasha' %}active{% endif %}">{{ t('nav.dasha') }}</a>
+        <a href="/compatibility?profile_id={{ profile_id }}" class="{% if page == 'compatibility' %}active{% endif %}">{{ t('nav.compatibility') }}</a>
+        <select id="profileSelect" onchange="switchProfile(this.value)">
+            {% for p in profiles %}
+            <option value="{{ p.id }}" {% if p.id == profile_id %}selected{% endif %}>{{ p.name }}</option>
+            {% endfor %}
+        </select>
+        <select id="localeSelect" aria-label="{{ t('nav.language') }}" onchange="switchLocale(this.value)">
+            {% for locale in locale_options() %}
+            <option value="{{ locale.code }}" {% if locale.code == current_locale(request) %}selected{% endif %}>{{ locale.label }}</option>
+            {% endfor %}
+        </select>
+        <a href="/new-profile" style="background:var(--accent); color:#111; padding:4px 10px; border-radius:4px; font-size:0.85em; font-weight:600; text-decoration:none">{{ t('nav.add_person') }}</a>
+        {% if is_authenticated %}
+        <button onclick="logoutApp()" style="background:transparent; color:var(--muted); border:1px solid var(--border); padding:4px 10px; border-radius:4px; cursor:pointer">{{ t('nav.logout') }}</button>
+        {% endif %}
+    </nav>
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+    {% if is_authenticated and page in ['dashboard', 'dasha', 'analysis', 'vargas', 'reading', 'compatibility', 'basics'] %}
+    <div class="card ai-dock">
+        <h4>{{ t('ai_dock.title') }}{% if active_ai_provider_label | default('') %} - {{ active_ai_provider_label }}{% endif %}</h4>
+        <div class="subtitle" style="margin-bottom:10px">{{ t('ai_dock.subtitle') }}</div>
+        <textarea id="aiDockQuestion" placeholder="{{ t('ai_dock.placeholder') }}"></textarea>
+        <div class="ai-dock-actions">
+            <button class="ai-dock-primary" id="aiDockSend" onclick="askPageAI()">{{ t('ai_dock.ask') }}</button>
+            <a class="ai-dock-secondary" href="/ai-settings">{{ t('ai_dock.settings') }}</a>
+        </div>
+        <div class="ai-dock-status" id="aiDockStatus">
+            {% if active_ai_enabled | default(false) %}{{ t('ai_dock.ready', provider=active_ai_provider_label) }}{% else %}{{ t('ai_dock.not_configured') }}{% endif %}
+        </div>
+        <div class="ai-dock-result" id="aiDockResult" style="display:none"></div>
+    </div>
+    {% endif %}
+    <script>
+        async function logoutApp() {
+            await fetch('/logout', {method: 'POST'});
+            window.location.href = '/login';
+        }
+
+        function switchProfile(id) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('profile_id', id);
+            window.location.href = url.toString();
+        }
+
+        function switchLocale(locale) {
+            const url = new URL(window.location.href);
+            url.searchParams.set('lang', locale);
+            window.location.href = url.toString();
+        }
+
+        async function askPageAI() {
+            const questionEl = document.getElementById('aiDockQuestion');
+            const statusEl = document.getElementById('aiDockStatus');
+            const resultEl = document.getElementById('aiDockResult');
+            const btn = document.getElementById('aiDockSend');
+            if (!questionEl || !statusEl || !resultEl || !btn) return;
+
+            const question = questionEl.value.trim();
+            if (!question) {
+                statusEl.textContent = {{ t('ai_dock.empty_question') | tojson }};
+                return;
+            }
+
+            btn.disabled = true;
+            statusEl.textContent = {{ t('ai_dock.thinking') | tojson }};
+            resultEl.style.display = 'none';
+
+            const params = new URLSearchParams(window.location.search);
+            const profileSelect = document.getElementById('profileSelect');
+            const profileId = params.get('profile_id') || (profileSelect ? profileSelect.value : '{{ profile_id | default(0) }}');
+
+            try {
+                const resp = await fetch('/ai-chat', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        page: '{{ page | default("dashboard") }}',
+                        profile_id: profileId,
+                        p1: params.get('p1'),
+                        p2: params.get('p2'),
+                        question,
+                    }),
+                });
+                const data = await resp.json();
+                if (!resp.ok) {
+                    statusEl.textContent = data.error || {{ t('ai_dock.response_error') | tojson }};
+                    if ((data.error || '').includes('No AI model selected')) {
+                        alert(data.error + {{ t('ai_dock.settings_alert_suffix') | tojson }});
+                    }
+                    return;
+                }
+                resultEl.textContent = data.answer || {{ t('ai_dock.no_answer') | tojson }};
+                resultEl.style.display = 'block';
+                statusEl.textContent = {{ t('ai_dock.answered_via', provider='__PROVIDER__') | tojson }}.replace('__PROVIDER__', data.provider || 'AI');
+            } catch (err) {
+                statusEl.textContent = {{ t('ai_dock.error_prefix') | tojson }} + err.message;
+            } finally {
+                btn.disabled = false;
+            }
+        }
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

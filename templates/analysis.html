@@ -1,0 +1,289 @@
+{% extends "base.html" %}
+{% block title %}Analysis — {{ chart.name }}{% endblock %}
+
+{% block content %}
+<h2>Deep Analysis — {{ chart.name }}</h2>
+<p class="subtitle">Yogas, Conjunctions, Aspects, Bhavat Bhavam, House Rulerships</p>
+
+<div class="card" style="margin-bottom:20px; border-color:var(--blue)">
+    <h3>How To Use This Page</h3>
+    <p style="margin:0; line-height:1.7">
+        This page is for the second pass. First understand the birth chart and timing. Then come here to see the structural layers that explain <em>why</em> the chart behaves the way it does.
+    </p>
+</div>
+
+<div class="card" style="margin-bottom:20px; border-color:var(--blue)">
+    <h3>Jaimini Astrology</h3>
+    <p style="margin:0 0 12px; line-height:1.7">
+        Jaimini astrology is now present here in three practical layers: <strong>Chara Karakas</strong>, <strong>Jaimini sign aspects</strong>, and <strong>Karakamsa / Swamsa</strong>.
+        <span class="help-term" tabindex="0" data-help="Chara Karakas rank the 7 classical planets by degree within their signs. This creates role-significators like soul, career, partner, and children.">Chara Karakas<span class="help-dot">i</span></span> rank planets by degree inside their signs.
+        For beginners: <span class="help-term" tabindex="0" data-help="Atmakaraka is the highest-degree planet and acts as the soul significator in Jaimini astrology.">Atmakaraka<span class="help-dot">i</span></span> is the soul significator, <span class="help-term" tabindex="0" data-help="Amatyakaraka is the second-highest degree planet and shows action, vocation, and implementation.">Amatyakaraka<span class="help-dot">i</span></span> is the action/career significator,
+        and <span class="help-term" tabindex="0" data-help="Darakaraka is the lowest-degree karaka in this 7-planet scheme and points to relationship and partner patterns.">Darakaraka<span class="help-dot">i</span></span> is the partner significator.
+    </p>
+    <table>
+        <tr><th>Role</th><th>Planet</th><th>Placement</th><th>Meaning</th></tr>
+        {% for role, data in jaimini_karakas.items() %}
+        <tr>
+            <td><strong>{{ role }}</strong></td>
+            <td>{{ data.planet }}</td>
+            <td>{{ data.sign }} · H{{ data.house }} · {{ "%.2f"|format(data.degree) }}°</td>
+            <td>
+                {% if role == 'Atmakaraka' %}Main soul lesson and deepest pressure
+                {% elif role == 'Amatyakaraka' %}How purpose becomes action, work, and implementation
+                {% elif role == 'Darakaraka' %}Partnership pattern and what is sought in relationship
+                {% elif role == 'Putrakaraka' %}Creativity, children, and generative expression
+                {% elif role == 'Matrukaraka' %}Mother, care, emotional comfort
+                {% elif role == 'Bhratrukaraka' %}Siblings, courage, effort
+                {% elif role == 'Gnatikaraka' %}Conflicts, friction, relatives, karmic pressure
+                {% endif %}
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% if jaimini_raja_yogas %}
+    <div style="margin-top:12px; color:var(--muted); line-height:1.7">
+        <strong>Jaimini Raja Yoga:</strong>
+        {% for jy in jaimini_raja_yogas %}
+            {{ jy.description }}
+        {% endfor %}
+    </div>
+    {% endif %}
+    <div style="margin-top:12px; color:var(--muted); font-size:0.9em; line-height:1.7">
+        Still missing from the app: Chara Dasha timelines. Karakamsa and Swamsa are now exposed below.
+    </div>
+</div>
+
+<div class="grid grid-2" style="margin-bottom:20px">
+    <div class="card">
+        <h3>Karakamsa / Swamsa</h3>
+        <p style="margin:0 0 12px; line-height:1.7">
+            <span class="help-term" tabindex="0" data-help="Swamsa is the Atmakaraka's sign in the Navamsha (D9).">Swamsa<span class="help-dot">i</span></span> is the Atmakaraka's sign in the Navamsha (D9). <span class="help-term" tabindex="0" data-help="Karakamsa uses the Atmakaraka's Navamsha sign as a reference lagna in the birth chart for soul-direction reading.">Karakamsa<span class="help-dot">i</span></span> uses that same sign as a Jaimini reference lagna in the birth chart.
+            This helps read soul-direction, vocation, and partnership themes through a Jaimini lens.
+        </p>
+        <table>
+            <tr><th>Item</th><th>Value</th></tr>
+            <tr><td>Atmakaraka</td><td>{{ karakamsa.atmakaraka }}</td></tr>
+            <tr><td>Swamsa Sign</td><td>{{ karakamsa.swamsa_sign }}</td></tr>
+            <tr><td>Karakamsa Sign</td><td>{{ karakamsa.karakamsa_sign }}</td></tr>
+            <tr><td>10th from Karakamsa</td><td>{{ karakamsa.tenth_from_karakamsa }}</td></tr>
+            <tr><td>7th from Karakamsa</td><td>{{ karakamsa.seventh_from_karakamsa }}</td></tr>
+            <tr><td>Planets in Karakamsa</td><td>{{ karakamsa.occupants | join(', ') if karakamsa.occupants else '-' }}</td></tr>
+            <tr><td>Aspected by</td><td>{{ karakamsa.aspected_by | join(', ') if karakamsa.aspected_by else '-' }}</td></tr>
+        </table>
+        <div style="margin-top:12px; color:var(--muted); line-height:1.7">{{ karakamsa_text }}</div>
+    </div>
+
+    <div class="card">
+        <h3>Jaimini Sign Aspects</h3>
+        <p style="margin:0 0 12px; line-height:1.7">
+            Unlike standard planetary aspects, Jaimini uses <span class="help-term" tabindex="0" data-help="Jaimini sign aspects are sign-to-sign relationships: movable signs aspect fixed signs, fixed signs aspect movable signs, and dual signs aspect other dual signs.">sign aspects<span class="help-dot">i</span></span>. Movable signs aspect fixed signs, fixed signs aspect movable signs, and dual signs aspect other dual signs.
+            These are sign-to-sign relationships, not degree-based drishtis.
+        </p>
+        <table>
+            <tr><th>From</th><th>Sign</th><th>To</th><th>Sign</th></tr>
+            {% for a in jaimini_sign_aspects %}
+            <tr>
+                <td>{{ a.from }}</td>
+                <td>{{ a.from_sign }}</td>
+                <td>{{ a.to }}</td>
+                <td>{{ a.to_sign }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+
+<!-- House Rulerships -->
+<div class="card" style="margin-bottom:20px">
+    <h3>House Rulerships</h3>
+    <table>
+        <tr><th>House</th><th>Lord</th><th>Placed In</th><th>Nakshatra</th></tr>
+        {% for planet, houses in house_rulerships.items() %}
+        <tr>
+            <td>H{{ houses | join(', H') }}</td>
+            <td><strong>{{ planet }}</strong></td>
+            <td>H{{ chart.planets[planet].house }} ({{ chart.planets[planet].rashi }})</td>
+            <td>{{ chart.planets[planet].nakshatra }} P{{ chart.planets[planet].pada }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<div class="grid grid-2">
+    <!-- Yogas -->
+    <div class="card">
+        <h3>Yogas Detected</h3>
+        {% if yogas %}
+        {% for y in yogas %}
+        <div style="margin-bottom:12px; padding:10px; background:rgba(240,165,0,0.05); border-radius:6px; border-left:3px solid {% if y.strength == 'strong' %}var(--green){% else %}var(--accent){% endif %}">
+            <strong>{{ y.name }}</strong>
+            {% if y.strength == 'strong' %}<span class="badge badge-earth">Strong</span>{% endif %}
+            <div style="color:var(--muted); font-size:0.85em; margin-top:4px">{{ y.description }}</div>
+            <div style="font-size:0.8em; margin-top:4px">Planets: {{ y.planets | join(' + ') }} · Houses: H{{ y.houses | join(', H') }}</div>
+        </div>
+        {% endfor %}
+        {% else %}
+        <p style="color:var(--muted)">No major yogas detected</p>
+        {% endif %}
+    </div>
+
+    <!-- Doshas -->
+<div class="card" style="margin-top:20px">
+    <h3>Doshas Detected</h3>
+    {% if doshas %}
+    {% for d in doshas %}
+    <div style="margin-bottom:12px; padding:10px; background:rgba(233,69,96,0.05); border-radius:6px; border-left:3px solid {% if d.severity == 'high' %}var(--accent2){% else %}var(--accent){% endif %}">
+        <strong>{{ d.name }}</strong>
+        <span class="badge {% if d.severity == 'high' %}badge-fire{% else %}badge-earth{% endif %}">{{ d.severity }}</span>
+        <div style="color:var(--muted); font-size:0.85em; margin-top:4px">{{ d.description }}</div>
+        {% if d.remedy %}<div style="font-size:0.85em; margin-top:4px; color:var(--green)">Remedy: {{ d.remedy }}</div>{% endif %}
+    </div>
+    {% endfor %}
+    {% else %}
+    <p style="color:var(--green)">No active doshas detected. Chart is clean.</p>
+    {% endif %}
+</div>
+
+<!-- Conjunctions -->
+    <div class="card">
+        <h3>Conjunctions</h3>
+        {% if conjunctions %}
+        <table>
+            <tr><th>Planets</th><th>House</th><th>Sign</th><th>Orb</th></tr>
+            {% for c in conjunctions %}
+            <tr>
+                <td><strong>{{ c.planets[0] }} + {{ c.planets[1] }}</strong></td>
+                <td>H{{ c.house }}</td>
+                <td>{{ c.sign }}</td>
+                <td>{{ c.orb }}° {% if c.tight %}<span class="current">TIGHT</span>{% endif %}</td>
+            </tr>
+            {% endfor %}
+        </table>
+        {% else %}
+        <p style="color:var(--muted)">No tight conjunctions</p>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Aspects -->
+<div class="card" style="margin-top:20px">
+    <h3>Planetary Aspects (Drishti)</h3>
+    {% if aspects %}
+    <table>
+        <tr><th>From</th><th>House</th><th>→</th><th>To</th><th>House</th><th>Type</th><th>Orb</th></tr>
+        {% for a in aspects %}
+        <tr>
+            <td><strong>{{ a.from }}</strong></td>
+            <td>H{{ a.from_house }}</td>
+            <td>→</td>
+            <td><strong>{{ a.to }}</strong></td>
+            <td>H{{ a.to_house }}</td>
+            <td>{{ a.type }}</td>
+            <td>{{ a.orb }}°</td>
+        </tr>
+        {% endfor %}
+    </table>
+    {% else %}
+    <p style="color:var(--muted)">No aspects found</p>
+    {% endif %}
+</div>
+
+<!-- Bhavat Bhavam -->
+<div class="card" style="margin-top:20px">
+    <h3>Bhavat Bhavam — House-from-House</h3>
+    <p class="subtitle">This is the derivative-house map. For each house, we count that same number of houses from itself. The resulting house shows the secondary field through which the original house matures, reinforces itself, or becomes more visible.</p>
+    <table>
+        <tr><th>House</th><th>BH House</th><th>Why</th><th>What It Adds</th><th>Planets in H</th><th>Planets in BH</th></tr>
+        {% for b in bhavat_bhavam %}
+        <tr>
+            <td>H{{ b.house }}</td>
+            <td>H{{ b.bb_house }}</td>
+            <td style="font-size:0.9em">{{ b.counting_rule }}</td>
+            <td style="font-size:0.9em"><strong>{{ b.title }}</strong><br>{{ b.description }}</td>
+            <td>{{ b.planets_in_house | join(', ') if b.planets_in_house else '-' }}</td>
+            <td>{{ b.planets_in_bb_house | join(', ') if b.planets_in_bb_house else '-' }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<div class="card" style="margin-top:20px; border-color:var(--blue)">
+    <h3>Bhavat Bhavam By Planet</h3>
+    <p style="margin:0 0 12px; line-height:1.7">
+        This section applies the same derivative-house rule directly to each planet.
+        First read the house where the planet sits. Then apply the classical rule: count the same number of houses from that house.
+        That new house becomes the <strong>derived house</strong>, the secondary place where the planet's results unfold.
+        Example: if a planet sits in H8, count 8 houses from H8 and you land in H3. If a planet sits in H5, count 5 houses from H5 and you land in H9.
+        So Bhavat Bhavam is not an aspect - it is a derivative-house rule.
+    </p>
+    {% for p in planet_bhavat_bhavam %}
+    <div style="margin-bottom:12px; padding:12px; background:rgba(74,158,255,0.06); border-radius:8px; border-left:3px solid var(--blue)">
+        <div><strong>{{ p.planet }}</strong> in {{ p.rashi }} · H{{ p.house }} -> BH H{{ p.bb_house }}</div>
+        <div style="font-size:0.9em; margin-top:6px; line-height:1.6"><strong>Why H{{ p.bb_house }}?</strong> {{ p.count_explanation }}</div>
+        <div style="color:var(--muted); font-size:0.92em; margin-top:6px; line-height:1.6">{{ p.summary }}</div>
+        <div style="font-size:0.9em; margin-top:6px; line-height:1.6">{{ p.practical }}</div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Ashtakavarga -->
+<div class="grid grid-2" style="margin-top:20px">
+    <div class="card">
+        <h3>Sarva Ashtakavarga (SAV)</h3>
+        <p class="subtitle">House strength scores (bindus). Higher = stronger.</p>
+        <table>
+            <tr><th>House</th><th>Bindus</th><th>Assessment</th></tr>
+            {% for house in range(1, 13) %}
+            <tr>
+                <td>H{{ house }}</td>
+                <td><strong>{{ ashtakavarga.house_scores[house] }}</strong></td>
+                <td style="color: {% if ashtakavarga.house_scores[house] >= 5 %}var(--green){% elif ashtakavarga.house_scores[house] >= 4 %}var(--accent){% else %}var(--accent2){% endif %}">
+                    {% if ashtakavarga.house_scores[house] >= 5 %}Strong{% elif ashtakavarga.house_scores[house] >= 4 %}Average{% else %}Weak{% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+
+    <!-- Shadbala -->
+    <div class="card">
+        <h3>Shadbala — Planetary Strength Ranking</h3>
+        <p class="subtitle">6-fold strength. Higher = more powerful.</p>
+        <table>
+            <tr><th>#</th><th>Planet</th><th>Score</th><th>Dignity</th><th>H</th></tr>
+            {% for r in shadbala.ranking %}
+            <tr>
+                <td>{{ r.rank }}</td>
+                <td><strong>{{ r.planet }}</strong></td>
+                <td>{{ "%.3f"|format(r.score) }}</td>
+                <td>
+                    {% set p = shadbala.planets[r.planet] %}
+                    {% if p.dignity == 'exalted' %}<span class="current">Exalted</span>
+                    {% elif p.dignity == 'own_sign' %}<span style="color:var(--green)">Own</span>
+                    {% elif p.dignity == 'debilitated' %}<span class="retro">Debilitated</span>
+                    {% else %}{{ p.dignity }}{% endif %}
+                </td>
+                <td>H{{ p.house }}</td>
+            </tr>
+            {% endfor %}
+        </table>
+    </div>
+</div>
+
+<!-- Bhavat Bhavam -->
+<div class="card" style="margin-top:20px">
+    <h3>Bhavat Bhavam — House-from-House</h3>
+    <table>
+        <tr><th>House</th><th>BH House</th><th>Title</th><th>Planets in H</th><th>Planets in BH</th></tr>
+        {% for b in bhavat_bhavam %}
+        <tr>
+            <td>H{{ b.house }}</td>
+            <td>H{{ b.bb_house }}</td>
+            <td>{{ b.title }}</td>
+            <td>{{ b.planets_in_house | join(', ') if b.planets_in_house else '-' }}</td>
+            <td>{{ b.planets_in_bb_house | join(', ') if b.planets_in_bb_house else '-' }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}

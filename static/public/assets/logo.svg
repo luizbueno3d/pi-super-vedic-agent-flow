@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 160" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">logicosmo Vedic Astrology</title>
+  <desc id="desc">Gold planetary glyph beside the logicosmo wordmark with Vedic Astrology tagline.</desc>
+  <g transform="translate(24 20)">
+    <circle cx="60" cy="60" r="48" stroke="#C79A3A" stroke-width="4" fill="none" opacity="0.82"/>
+    <ellipse cx="60" cy="60" rx="55" ry="22" transform="rotate(-16 60 60)" stroke="#B8861E" stroke-width="4" fill="none"/>
+    <circle cx="60" cy="60" r="9" fill="#B8861E"/>
+  </g>
+  <text x="170" y="76" font-family="Cormorant Garamond, Georgia, serif" font-size="58" font-weight="500" letter-spacing="-0.035em" fill="#111A3A">logi</text>
+  <text x="292" y="76" font-family="Cormorant Garamond, Georgia, serif" font-size="58" font-weight="400" letter-spacing="-0.035em" fill="#B8861E">cosmo</text>
+  <text x="172" y="116" font-family="DM Sans, Inter, Arial, sans-serif" font-size="19" font-weight="400" letter-spacing="0.48em" fill="#66786E">VEDIC ASTROLOGY</text>
+</svg>

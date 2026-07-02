@@ -1,0 +1,224 @@
+{% extends "base.html" %}
+{% block title %}Dasha — {{ chart.name }}{% endblock %}
+
+{% block content %}
+<h2>Dasha Timeline — {{ chart.name }}</h2>
+<p class="subtitle">Starting Dasha: {{ dasha.starting_dasha }} · Moon in {{ chart.planets.Moon.nakshatra }} {{ chart.planets.Moon.rashi }}</p>
+<div class="card" style="margin-bottom:20px; border-color:var(--blue)">
+    <h3>How To Read This</h3>
+    <p style="margin:0; line-height:1.7">
+        <span class="help-term" tabindex="0" data-help="Dasha means a timing period. In Vimshottari, planets run the time periods.">Dasha<span class="help-dot">i</span></span> means planetary time period. In simple language, this page shows which planet is running your life chapter now.
+        <strong><span class="help-term" tabindex="0" data-help="Mahadasha is the main long period that sets the broader chapter of life.">Mahadasha<span class="help-dot">i</span></span></strong> is the main chapter, <strong><span class="help-term" tabindex="0" data-help="Antardasha is the sub-period inside the Mahadasha.">Antardasha<span class="help-dot">i</span></span></strong> is the sub-chapter, and <strong><span class="help-term" tabindex="0" data-help="Pratyantardasha is the smaller trigger period inside the Antardasha.">Pratyantardasha<span class="help-dot">i</span></span></strong> is the smaller active trigger.
+        If you want to understand what is unfolding right now, start with the currently active periods before looking at future timelines.
+    </p>
+    <p style="margin:12px 0 0; line-height:1.7">
+        This page now shows <strong>two timing systems</strong>: the standard <span class="help-term" tabindex="0" data-help="Vimshottari is the classic planet-based dasha system used widely in Vedic astrology.">Vimshottari<span class="help-dot">i</span></span> dasha below, and a Jaimini <span class="help-term" tabindex="0" data-help="Chara Dasha is a sign-based timing system from Jaimini astrology. Signs, not planets, run the periods.">Chara Dasha<span class="help-dot">i</span></span> section further down.
+        Vimshottari is planet-based. Chara Dasha is sign-based.
+    </p>
+</div>
+
+<!-- Current Period -->
+{% if dasha.current.mahadasha %}
+<div class="card" style="margin-bottom:20px; border-color: var(--accent)">
+    <h3>Currently Active</h3>
+    <p style="color:var(--muted); font-size:0.9em; margin:-6px 0 12px">
+        This is the most important block on the page because it shows the period you are living now.
+        Read top-down: Mahadasha first, then Antardasha, then Pratyantardasha.
+    </p>
+    <table>
+        <tr><th>Level</th><th>Lord</th><th>Start</th><th>End</th><th>Duration</th></tr>
+        <tr>
+            <td>Mahadasha</td>
+            <td class="current" style="font-size:1.1em">{{ dasha.current.mahadasha.lord }}</td>
+            <td>{{ dasha.current.mahadasha.start }}</td>
+            <td>{{ dasha.current.mahadasha.end }}</td>
+            <td>{{ dasha.current.mahadasha.years }}y</td>
+        </tr>
+        {% if dasha.current.antardasha %}
+        <tr>
+            <td>Antardasha</td>
+            <td class="current">{{ dasha.current.antardasha.lord }}</td>
+            <td>{{ dasha.current.antardasha.start }}</td>
+            <td>{{ dasha.current.antardasha.end }}</td>
+            <td>{{ "%.1f"|format(dasha.current.antardasha.years) }}y</td>
+        </tr>
+        {% endif %}
+        {% if dasha.current.pratyantardasha %}
+        <tr>
+            <td>Pratyantardasha</td>
+            <td class="current">{{ dasha.current.pratyantardasha.lord }}</td>
+            <td>{{ dasha.current.pratyantardasha.start }}</td>
+            <td>{{ dasha.current.pratyantardasha.end }}</td>
+            <td>{{ "%.2f"|format(dasha.current.pratyantardasha.years) }}y</td>
+        </tr>
+        {% endif %}
+    </table>
+    <div style="margin-top:12px">
+        <a href="/dasha?profile_id={{ profile_id }}&level=antardashas" class="tab active">Show Antardashas</a>
+        {% if dasha.current.antardasha %}
+        <a href="/dasha?profile_id={{ profile_id }}&level=pratyantardashas" class="tab">Show Pratyantardashas</a>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+
+{% if current_dasha_reading %}
+<div class="card" style="margin-bottom:20px; border-color:var(--blue)">
+    <h3>Current Dasha Reading</h3>
+    <p style="color:var(--muted); font-size:0.9em; margin:-6px 0 12px">
+        This reads the active dasha lords through both the natal D1 promise and the BCC / KP manifestation layer,
+        just like the transit reading does for gochar.
+    </p>
+    {% for item in current_dasha_reading %}
+    <div style="margin-bottom:12px; padding:12px; background:rgba(74,158,255,0.06); border-radius:8px; border-left:3px solid var(--blue)">
+        <div><strong>{{ item.level }} - {{ item.lord }}</strong>: natal {{ item.natal_sign }} H{{ item.natal_house }} -> BCC H{{ item.kp_house }}</div>
+        <div style="color:var(--muted); font-size:0.92em; margin-top:6px; line-height:1.6">{{ item.summary }}</div>
+        <div style="font-size:0.9em; margin-top:6px; line-height:1.6">{{ item.practical }}</div>
+        {% if item.houses_ruled %}
+        <div style="margin-top:6px; font-size:0.85em; color:var(--muted)">Rules: H{{ item.houses_ruled | join(', H') }}</div>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<!-- Antardashas within current MD -->
+{% if antardashas %}
+<div class="card" style="margin-bottom:20px">
+    <h3>Antardashas within {{ dasha.current.mahadasha.lord }} MD</h3>
+    <p style="color:var(--muted); font-size:0.9em; margin:-6px 0 12px">
+        Once you know the big chapter, look here to see the sub-periods inside it.
+        This helps explain why the same Mahadasha can feel different from year to year.
+    </p>
+    <table>
+        <tr><th>Lord</th><th>Start</th><th>End</th><th>Duration</th><th></th></tr>
+        {% for ad in antardashas %}
+        <tr>
+            <td>{{ ad.lord }}</td>
+            <td>{{ ad.start }}</td>
+            <td>{{ ad.end }}</td>
+            <td>{{ "%.1f"|format(ad.years) }}y</td>
+            <td>{% if ad.is_current %}<span class="current">◄ NOW</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endif %}
+
+<!-- Pratyantardashas within current AD -->
+{% if pratyantardashas %}
+<div class="card" style="margin-bottom:20px">
+    <h3>Pratyantardashas within {{ dasha.current.antardasha.lord }} AD</h3>
+    <p style="color:var(--muted); font-size:0.9em; margin:-6px 0 12px">
+        This is the smallest timing layer shown here. Use it for the fine-grained trigger inside the active sub-period.
+    </p>
+    <table>
+        <tr><th>Lord</th><th>Start</th><th>End</th><th>Duration</th><th></th></tr>
+        {% for pd in pratyantardashas %}
+        <tr>
+            <td>{{ pd.lord }}</td>
+            <td>{{ pd.start }}</td>
+            <td>{{ pd.end }}</td>
+            <td>{{ "%.2f"|format(pd.years) }}y</td>
+            <td>{% if pd.is_current %}<span class="current">◄ NOW</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endif %}
+
+<!-- Full Mahadasha Timeline -->
+<div class="card">
+    <h3>Full Mahadasha Timeline (120 years)</h3>
+    <p style="color:var(--muted); font-size:0.9em; margin:-6px 0 12px">
+        This is the long-range timeline of the whole Vimshottari cycle. It is useful for context,
+        but for practical reading the current period block above matters more. Click a Mahadasha row to open its Antardashas.
+    </p>
+    <table>
+        <tr><th>#</th><th>Lord</th><th>Start</th><th>End</th><th>Duration</th><th></th></tr>
+        {% for md in dasha.mahadashas %}
+        <tr class="md-row" data-target="md-{{ md.index }}" style="cursor:pointer">
+            <td>{{ loop.index }}</td>
+            <td><strong>{{ md.lord }}</strong></td>
+            <td>{{ md.start }}</td>
+            <td>{{ md.end }}</td>
+            <td>{{ md.years }}y</td>
+            <td>{% if md.is_current %}<span class="current">◄ NOW</span>{% endif %} <span style="color:var(--muted)">▾</span></td>
+        </tr>
+        <tr id="md-{{ md.index }}" class="md-detail" {% if not md.is_current %}style="display:none"{% endif %}>
+            <td colspan="6" style="padding:0">
+                <div style="padding:14px 16px; background:rgba(255,255,255,0.02)">
+                    <div style="font-weight:600; margin-bottom:10px">Antardashas within {{ md.lord }} Mahadasha</div>
+                    <table style="margin:0">
+                        <tr><th>Lord</th><th>Start</th><th>End</th><th>Duration</th><th></th></tr>
+                        {% for ad in md.antardashas %}
+                        <tr>
+                            <td>{{ ad.lord }}</td>
+                            <td>{{ ad.start }}</td>
+                            <td>{{ ad.end }}</td>
+                            <td>{{ "%.1f"|format(ad.years) }}y</td>
+                            <td>{% if ad.is_current %}<span class="current">◄ NOW</span>{% endif %}</td>
+                        </tr>
+                        {% endfor %}
+                    </table>
+                </div>
+            </td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+
+<div class="card" style="margin-top:20px; border-color:var(--blue)">
+    <h3>Jaimini Chara Dasha</h3>
+    <p style="margin:0 0 12px; line-height:1.7">
+        Chara Dasha is a <strong>sign-based</strong> timing system from Jaimini astrology. Instead of planets running the periods, the signs themselves run them.
+        This app is using a clearly labeled conservative method: start from the Ascendant sign, move forward for odd signs and backward for even signs,
+        then measure each sign's duration by counting to the sign where its ruler sits.
+    </p>
+    <div style="color:var(--muted); line-height:1.7; margin-bottom:12px">{{ chara_dasha_text }}</div>
+    {% if chara_dasha.current %}
+    <table style="margin-bottom:16px">
+        <tr><th>Current Sign</th><th>Lord</th><th>Lord In</th><th>Direction</th><th>Start</th><th>End</th><th>Years</th></tr>
+        <tr>
+            <td><strong>{{ chara_dasha.current.sign }}</strong></td>
+            <td>{{ chara_dasha.current.lord }}</td>
+            <td>{{ chara_dasha.current.lord_sign }}</td>
+            <td>{{ chara_dasha.current.direction }}</td>
+            <td>{{ chara_dasha.current.start }}</td>
+            <td>{{ chara_dasha.current.end }}</td>
+            <td>{{ chara_dasha.current.years }}</td>
+        </tr>
+    </table>
+    {% endif %}
+
+    <table>
+        <tr><th>#</th><th>Sign</th><th>Lord</th><th>Lord In</th><th>Direction</th><th>Start</th><th>End</th><th>Years</th></tr>
+        {% for period in chara_dasha.timeline %}
+        <tr>
+            <td>{{ loop.index }}</td>
+            <td><strong>{{ period.sign }}</strong></td>
+            <td>{{ period.lord }}</td>
+            <td>{{ period.lord_sign }}</td>
+            <td>{{ period.direction }}</td>
+            <td>{{ period.start }}</td>
+            <td>{{ period.end }}</td>
+            <td>{{ period.years }}</td>
+        </tr>
+        {% endfor %}
+    </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.querySelectorAll('.md-row').forEach((row) => {
+    row.addEventListener('click', () => {
+        const targetId = row.dataset.target;
+        const detail = document.getElementById(targetId);
+        if (!detail) return;
+        const isHidden = detail.style.display === 'none';
+        detail.style.display = isHidden ? 'table-row' : 'none';
+    });
+});
+</script>
+{% endblock %}

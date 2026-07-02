@@ -1,0 +1,78 @@
+{% extends "public/base_public.html" %}
+
+{% block title %}{{ content.title | e }} — LogiCosmo{% endblock %}
+{% block description %}Your stored LogiCosmo Life Map reading.{% endblock %}
+
+{% block content %}
+<section class="reading-page-hero">
+  <div class="shell reading-page-hero-inner">
+    <div class="reading-page-copy">
+      <p class="eyebrow">Stored reading</p>
+      <h1>{{ content.title | e }}</h1>
+      {% if content.summary %}
+      <p class="lede">{{ content.summary | e }}</p>
+      {% endif %}
+    </div>
+    <aside class="reading-page-meta" aria-label="Reading details">
+      <div>
+        <span>Product</span>
+        <strong>{{ order.product_title | e }}</strong>
+      </div>
+      <div>
+        <span>Order</span>
+        <strong>#{{ order.id }} · {{ order.status | e }}</strong>
+      </div>
+      <div>
+        <span>Generated</span>
+        <strong>{{ (reading.generated_at or 'Complete') | e }}</strong>
+      </div>
+      <div>
+        <span>Language</span>
+        <strong>{{ order.locale | e }}</strong>
+      </div>
+      <a class="btn btn-secondary" href="/reading-orders/{{ order.id }}/reading/export.pdf">Download PDF</a>
+    </aside>
+  </div>
+</section>
+
+<section class="reading-page-body">
+  <div class="shell reading-page-layout">
+    <nav class="reading-page-toc" aria-label="Reading sections">
+      <a href="#method-notes">{{ t('stored_reading.method.title') }}</a>
+      {% for section in sections %}
+      <a href="#{{ section.code | e }}">{{ "%02d"|format(section.number) }} {{ section.title | e }}</a>
+      {% endfor %}
+    </nav>
+
+    <article class="reading-page-article">
+      <section class="reading-section reading-method-notes" id="method-notes">
+        <span class="reading-section-number">{{ t('stored_reading.method.eyebrow') }}</span>
+        <h2>{{ t('stored_reading.method.title') }}</h2>
+        <p>{{ t('stored_reading.method.snapshot') }}</p>
+        <p>{{ t('stored_reading.method.hierarchy') }}</p>
+        <p>{{ t('stored_reading.method.refinement') }}</p>
+        <p class="reading-section-summary">{{ t('stored_reading.method.safety') }}</p>
+      </section>
+      {% for section in sections %}
+      <section class="reading-section" id="{{ section.code | e }}">
+        <span class="reading-section-number">{{ "%02d"|format(section.number) }}</span>
+        <h2>{{ section.title | e }}</h2>
+        {% for paragraph in section.paragraphs %}
+        <p>{{ paragraph | e }}</p>
+        {% endfor %}
+        {% if section.bullets %}
+        <ul>
+          {% for bullet in section.bullets %}
+          <li>{{ bullet | e }}</li>
+          {% endfor %}
+        </ul>
+        {% endif %}
+        {% if section.summary %}
+        <p class="reading-section-summary">{{ section.summary | e }}</p>
+        {% endif %}
+      </section>
+      {% endfor %}
+    </article>
+  </div>
+</section>
+{% endblock %}

@@ -31,6 +31,19 @@ services:
       postgres:
         condition: service_healthy
 
+  telegram-bot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    command: python -m backend.telegram_bot
+    environment:
+      DATABASE_URL: postgresql://vedic:vedic_secret_change_me@postgres:5432/super_vedic_astrology
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:-}
+    depends_on:
+      - postgres
+      - backend
+
   frontend:
     build:
       context: .
